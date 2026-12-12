@@ -10,11 +10,12 @@ Grundlage sind die Regeln des NW-Modellbaukastens (hinnerk-1/nw-lernseiten, DESI
 - **Schrift:** Instrument Serif (Titel, Fragen, Zitate), Instrument Sans (Text), IBM Plex Mono (Kicker, Quellen).
 - **Alltagsszenen** als einfache Zeichnung mit Schild, Satz daneben.
 
-## Aufbau
+## Aufbau (seit Umbau 12.12.2026)
 
-1. Held: Figur (oder Landkarte) links, Tafel rechts mit Dimension → Menschenbild → These + Alltagsszene.
-2. Genauer erklärt: Begriffe, Zitat, Folgen, Kritik, Einordnung auf sechs Achsen.
-3. Was ist ein Menschenbild? Begriff, deskriptiv/normativ, Kants Fragen, Funktionen, anthropologische Differenz, Brille, Prüffragen.
-4. Üben: Aussage → Menschenbild, nur der erste Versuch zählt.
+1. Kopf: Titel „Menschenbilder“ mit Fragezeichen – öffnet den Dialog „Was ist ein Menschenbild?“ in sechs Schritten.
+2. Über dem Modell die sechs Dimensionen und der Umschalter Figur/Landkarte; darunter das Modell in voller Breite; unter dem Modell die Theorien der Dimension (mit Symbol) und die Steuerung (Vergleichen, Winkel, Pause, Zoom).
+3. Info-Zeile: These · Alltagsbild · Einordnung auf sechs Achsen. Im Vergleich: A und B nebeneinander, die Achsen zeigen beide Marken.
+4. Steckbrief: gleiche Zeilen (Begriffe, Original, Folgen, Kritik) für A und B.
+5. Brille: ein Fall im Fokus, sechs Sichtweisen als Linsen, Erklärung und Folge in zwei Brillengläsern.
 
-Keine Stolpersteine (Auftrag). Zitate mit Fundstelle, Prüfstatus in RECHERCHE.md.
+Jede Theorie startet am selben Ausgangspunkt: aufrecht, mittig auf dem Sockel, nach vorn. Landkarte mit Symbolen statt Figuren. Keine Übung, keine Stolpersteine, keine Abiturhinweise.

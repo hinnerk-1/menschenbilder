@@ -157,3 +157,37 @@ export function szene(id) {
   const f = SZENEN[id];
   return `<svg viewBox="0 0 640 360" role="img" xmlns="http://www.w3.org/2000/svg">${f ? f() : ""}</svg>`;
 }
+
+// Brille: Klassenraum, Lena schaut beim Nachbarn ab, die Lehrerin bemerkt es
+export function brillenSzene() {
+  const bank = (x) => `<rect x="${x}" y="250" width="210" height="16" rx="4" fill="#b28a5e"/><rect x="${x + 12}" y="266" width="10" height="70" fill="#7a5a3a"/><rect x="${x + 188}" y="266" width="10" height="70" fill="#7a5a3a"/>`;
+  return `<svg viewBox="0 0 960 400" role="img" aria-label="Klassenraum: Lena schaut in der Klausur auf das Blatt ihres Nachbarn, die Lehrerin bemerkt es." xmlns="http://www.w3.org/2000/svg">
+  <defs><linearGradient id="kr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4ecdd"/><stop offset="1" stop-color="#e8dcc6"/></linearGradient></defs>
+  <rect width="960" height="400" fill="url(#kr)"/><rect y="330" width="960" height="70" fill="#cdbb9c"/>
+  <rect x="40" y="40" width="300" height="150" rx="6" fill="#2f4a3a"/><rect x="40" y="190" width="300" height="10" fill="#7a5a3a"/>
+  <text x="190" y="100" text-anchor="middle" font-family="Instrument Serif, serif" font-size="34" fill="#f4ecdd">Mathe-Klausur</text>
+  <text x="190" y="140" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="18" fill="#cfe0d4">90 min · keine Hilfsmittel</text>
+  <g transform="translate(820 120) scale(1.2)">
+    <rect x="-16" y="40" width="12" height="58" rx="6" fill="${T}"/><rect x="4" y="40" width="12" height="58" rx="6" fill="${T}"/>
+    <rect x="-26" y="-6" width="52" height="58" rx="18" fill="#2d7f7a"/><circle cx="0" cy="-26" r="20" fill="${HAUT2}"/>
+    <path d="M-26 8 l-34 -18" stroke="${HAUT2}" stroke-width="10" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(756 40)"><circle r="22" fill="#fff" stroke="${T}" stroke-width="3"/><text y="10" text-anchor="middle" font-family="Instrument Sans" font-size="30" font-weight="700" fill="#b4463c">!</text></g>
+  ${bank(380)}${bank(600)}
+  <g transform="translate(470 190)">
+    <rect x="-26" y="-6" width="52" height="62" rx="18" fill="#6b4e9b"/><circle cx="0" cy="-28" r="20" fill="${HAUT}"/>
+    <path d="M-20 -40 q20 -16 40 0 v14 h-40z" fill="#5a3a2a"/><circle cx="9" cy="-28" r="3" fill="${T}"/>
+    <path d="M26 20 l40 34" stroke="${HAUT}" stroke-width="10" stroke-linecap="round"/>
+  </g>
+  <text x="470" y="370" text-anchor="middle" font-family="Instrument Sans" font-size="20" font-weight="700" fill="${T}">Lena</text>
+  <g transform="translate(690 190)">
+    <rect x="-26" y="-6" width="52" height="62" rx="18" fill="#c08a2e"/><circle cx="0" cy="-28" r="20" fill="${HAUT}"/>
+    <path d="M-20 -40 q20 -14 40 0 v6 h-40z" fill="#2a2a2a"/>
+    <path d="M-20 22 l-20 28" stroke="${HAUT}" stroke-width="10" stroke-linecap="round"/>
+  </g>
+  <rect x="440" y="236" width="56" height="16" rx="2" fill="#fff" stroke="${T}"/><rect x="648" y="236" width="70" height="16" rx="2" fill="#fff" stroke="${T}"/>
+  <path d="M480 160 Q560 150 650 232" stroke="#b4463c" stroke-width="3" stroke-dasharray="8 7" fill="none"/>
+  <text x="690" y="370" text-anchor="middle" font-family="Instrument Sans" font-size="20" font-weight="600" fill="${T}">Nachbar</text>
+  <path d="M792 108 Q700 80 520 150" stroke="#2d7f7a" stroke-width="3" stroke-dasharray="3 7" fill="none"/>
+</svg>`;
+}

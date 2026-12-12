@@ -23,7 +23,7 @@ export const ACHSEN = [
 export const BILDER = [
   /* ---------- Natur & Tier ---------- */
   {
-    id: "darwin", dim: "natur", haltung: "stehen", person: "Charles Darwin", zeit: "1871",
+    id: "darwin", symbol: "🐒", dim: "natur", haltung: "stehen", person: "Charles Darwin", zeit: "1871",
     titel: "Der Mensch als Teil der Evolution",
     these: "Der Mensch ist aus tierischen Vorfahren entstanden, so wie alle Lebewesen. Zwischen Mensch und Tier gibt es keinen Sprung, sondern viele kleine Unterschiede. Auch Denken und Mitgefühl haben Vorstufen bei Tieren.",
     begriffe: [["Selektion", "Wer besser an seine Umwelt angepasst ist, hat mehr Nachkommen. So verändern sich Arten über sehr lange Zeit."], ["graduelle Differenz", "Der Unterschied zum Tier ist eine Frage des Mehr oder Weniger, keine Frage der Art."]],
@@ -34,7 +34,7 @@ export const BILDER = [
     achsen: { moral: 0, freiheit: -1, sozial: 1, kultur: -2, geist: -2, sonder: -2 }
   },
   {
-    id: "gehlen", dim: "natur", haltung: "stehen", person: "Arnold Gehlen", zeit: "1940", abi: true,
+    id: "gehlen", symbol: "🏠", dim: "natur", haltung: "stehen", person: "Arnold Gehlen", zeit: "1940",
     titel: "Der Mensch als Mängelwesen",
     these: "Verglichen mit Tieren fehlt dem Menschen fast alles: Fell, Krallen, sichere Instinkte. Er überlebt nur, weil er handelt und sich Kultur schafft – Werkzeug, Kleidung, Sprache. Institutionen wie Familie, Schule oder Recht ersetzen die fehlenden Instinkte und entlasten ihn.",
     begriffe: [["Mängelwesen", "Biologisch schlecht ausgestattet: ohne Spezialorgane, ohne festen Lebensraum, lange hilflos als Kind."], ["Entlastung", "Feste Regeln und Gewohnheiten nehmen uns ab, alles jeden Tag neu entscheiden zu müssen."], ["Institution", "Eine dauerhafte, geregelte Einrichtung, z. B. Ehe, Schule, Staat."]],
@@ -45,7 +45,7 @@ export const BILDER = [
     achsen: { moral: 0, freiheit: 0, sozial: 1, kultur: 2, geist: -1, sonder: 2 }
   },
   {
-    id: "scheler", dim: "natur", haltung: "offen", person: "Max Scheler", zeit: "1928", abi: true,
+    id: "scheler", symbol: "🚪", dim: "natur", haltung: "offen", person: "Max Scheler", zeit: "1928",
     titel: "Der Mensch als weltoffenes Geistwesen",
     these: "Mit den Tieren teilt der Mensch Drang, Instinkt, Gedächtnis und praktische Intelligenz. Wesensverschieden macht ihn erst der Geist: Er ist nicht an eine Umwelt gebunden, sondern kann Abstand nehmen, Dinge sachlich betrachten und auch Nein sagen. Das nennt Scheler Weltoffenheit.",
     begriffe: [["Weltoffenheit", "Ein Tier lebt in seiner Umwelt und sieht nur, was für es wichtig ist. Der Mensch kann alles zum Gegenstand machen und darüber nachdenken."], ["anthropologische Differenz", "Der Unterschied, der den Menschen vom Tier trennt – hier: der Geist."], ["Geist", "Bei Scheler kein Gegenstand im Gehirn, sondern die Fähigkeit, sich von Trieben und Umwelt zu lösen."]],
@@ -56,7 +56,7 @@ export const BILDER = [
     achsen: { moral: 0, freiheit: 1, sozial: 0, kultur: 1, geist: 2, sonder: 2 }
   },
   {
-    id: "nietzsche", dim: "natur", haltung: "balance", person: "Friedrich Nietzsche", zeit: "1883",
+    id: "nietzsche", symbol: "🪢", dim: "natur", haltung: "balance", person: "Friedrich Nietzsche", zeit: "1883",
     titel: "Der Mensch als Übergang",
     these: "Der Mensch ist kein fertiges Wesen, sondern ein Seil zwischen Tier und Übermensch. Er ist ganz Leib, auch seine Vernunft gehört dazu. Statt fremden Werten zu folgen, soll er sich selbst überwinden und eigene Werte schaffen.",
     begriffe: [["Übermensch", "Kein Superheld, sondern ein Ziel: ein Mensch, der sich selbst Werte gibt."], ["das nicht festgestellte Tier", "Der Mensch hat keine feste Natur, die ihm sagt, wie er leben soll."]],
@@ -69,7 +69,7 @@ export const BILDER = [
 
   /* ---------- Vernunft & Sprache ---------- */
   {
-    id: "aristoteles", dim: "vernunft", haltung: "sprechen", person: "Aristoteles", zeit: "4. Jh. v. Chr.",
+    id: "aristoteles", symbol: "🏛️", dim: "vernunft", haltung: "sprechen", person: "Aristoteles", zeit: "4. Jh. v. Chr.",
     titel: "Der Mensch als vernünftiges Gemeinschaftswesen",
     these: "Nur der Mensch hat den Logos, also Sprache und Vernunft. Damit kann er mit anderen beraten, was nützlich, gerecht und ungerecht ist. Deshalb lebt er von Natur aus in einer Gemeinschaft und entfaltet sich erst dort ganz.",
     begriffe: [["zoon politikon", "Gemeinschaftswesen: Der Mensch braucht die Polis, die politische Gemeinschaft."], ["zoon logon echon", "Lebewesen, das Sprache und Vernunft hat."]],
@@ -80,7 +80,7 @@ export const BILDER = [
     achsen: { moral: 1, freiheit: 1, sozial: 2, kultur: 0, geist: 1, sonder: 2 }
   },
   {
-    id: "kant", dim: "vernunft", haltung: "aufrecht", person: "Immanuel Kant", zeit: "1785",
+    id: "kant", symbol: "✨", dim: "vernunft", haltung: "aufrecht", person: "Immanuel Kant", zeit: "1785",
     titel: "Der Mensch als Vernunftwesen mit Würde",
     these: "Als Naturwesen unterliegt der Mensch Ursachen wie alles andere. Als Vernunftwesen kann er sich aber selbst ein Gesetz geben und danach handeln. Darum hat er keinen Preis, sondern Würde, und darf nie bloß als Mittel benutzt werden.",
     begriffe: [["Autonomie", "Selbstgesetzgebung: aus eigener Einsicht das Richtige tun, nicht aus Zwang oder Lust."], ["Würde", "Ein Wert, der sich nicht verrechnen oder ersetzen lässt."]],
@@ -91,7 +91,7 @@ export const BILDER = [
     achsen: { moral: 0, freiheit: 2, sozial: 1, kultur: 1, geist: 1, sonder: 2 }
   },
   {
-    id: "descartes", dim: "vernunft", haltung: "denker", person: "René Descartes", zeit: "1637",
+    id: "descartes", symbol: "💭", dim: "vernunft", haltung: "denker", person: "René Descartes", zeit: "1637",
     titel: "Der Mensch als denkendes Ding",
     these: "An allem kann ich zweifeln, nur nicht daran, dass ich gerade zweifle, also denke. Ich bin vor allem ein denkendes Ding. Der Körper dagegen ist Materie und funktioniert wie eine Maschine. Geist und Körper sind zwei verschiedene Substanzen.",
     begriffe: [["Substanzdualismus", "Es gibt zwei grundverschiedene Arten von Wirklichkeit: Denkendes (res cogitans) und Ausgedehntes (res extensa)."], ["cogito", "„Ich denke, also bin ich.“ Der sichere Ausgangspunkt allen Wissens."]],
@@ -102,7 +102,7 @@ export const BILDER = [
     achsen: { moral: 0, freiheit: 1, sozial: -1, kultur: 0, geist: 2, sonder: 2 }
   },
   {
-    id: "cassirer", dim: "vernunft", haltung: "offen", person: "Ernst Cassirer", zeit: "1944",
+    id: "cassirer", symbol: "🔣", dim: "vernunft", haltung: "offen", person: "Ernst Cassirer", zeit: "1944",
     titel: "Der Mensch als Symbolwesen",
     these: "Der Mensch lebt nicht nur in der physischen Welt, sondern in einer Welt aus Zeichen: Sprache, Mythos, Kunst, Religion und Wissenschaft. Zwischen Reiz und Antwort schiebt er Symbole. Statt animal rationale nennt Cassirer ihn animal symbolicum.",
     begriffe: [["Symbol", "Ein Zeichen, das für etwas anderes steht und Bedeutung trägt – ein Wort, eine Zahl, ein Bild."], ["animal symbolicum", "Das Lebewesen, das sich die Welt über Symbole erschließt."]],
@@ -115,7 +115,7 @@ export const BILDER = [
 
   /* ---------- Leib & Seele ---------- */
   {
-    id: "platon", dim: "leib", haltung: "liegen", person: "Platon", zeit: "4. Jh. v. Chr.",
+    id: "platon", symbol: "👻", dim: "leib", haltung: "liegen", person: "Platon", zeit: "4. Jh. v. Chr.",
     titel: "Die Seele im Körper",
     these: "Die Seele ist unsterblich und das Eigentliche am Menschen. Der Körper ist nur ihr vorübergehendes Gefäß, manchmal sogar ein Gefängnis. Der Tod ist die Trennung der Seele vom Körper.",
     begriffe: [["Seele", "Bei Platon das Unsterbliche, das denkt und erkennt."], ["Leib-Seele-Dualismus", "Körper und Seele sind zwei verschiedene Dinge."]],
@@ -126,7 +126,7 @@ export const BILDER = [
     achsen: { moral: 0, freiheit: 1, sozial: 0, kultur: 0, geist: 2, sonder: 2 }
   },
   {
-    id: "lamettrie", dim: "leib", haltung: "stehen", person: "Julien Offray de La Mettrie", zeit: "1747",
+    id: "lamettrie", symbol: "⚙️", dim: "leib", haltung: "stehen", person: "Julien Offray de La Mettrie", zeit: "1747",
     titel: "Der Mensch als Maschine",
     these: "Der Mensch ist eine sehr komplizierte Maschine. Was wir Seele nennen, ist eine Tätigkeit des Körpers, vor allem des Gehirns. Wird der Körper krank, leidet auch das Denken – das zeigt, dass beides eins ist.",
     begriffe: [["Materialismus", "Alles, was es gibt, ist Materie. Auch das Denken."], ["Monismus", "Es gibt nur eine Substanz, nicht zwei."]],
@@ -137,7 +137,7 @@ export const BILDER = [
     achsen: { moral: 0, freiheit: -2, sozial: 0, kultur: -2, geist: -2, sonder: -1 }
   },
   {
-    id: "hirn", dim: "leib", haltung: "stehen", person: "Wolf Singer, Gerhard Roth", zeit: "seit 2000",
+    id: "hirn", symbol: "🧠", dim: "leib", haltung: "stehen", person: "Wolf Singer, Gerhard Roth", zeit: "seit 2000",
     titel: "Der Mensch als Gehirn",
     these: "Hinter jeder Entscheidung stehen Vorgänge im Gehirn, die nach Naturgesetzen ablaufen. In Experimenten zeigt sich Hirnaktivität schon, bevor wir uns bewusst entscheiden. Der freie Wille ist deshalb vielleicht nur ein Gefühl, das sich nachträglich einstellt.",
     begriffe: [["Determinismus", "Alles, was geschieht, ist durch vorherige Ursachen festgelegt."], ["Bereitschaftspotenzial", "Messbare Hirnaktivität vor einer Bewegung (Libet-Experiment, 1983)."]],
@@ -148,7 +148,7 @@ export const BILDER = [
     achsen: { moral: 0, freiheit: -2, sozial: 0, kultur: -2, geist: -2, sonder: -1 }
   },
   {
-    id: "freud", dim: "leib", haltung: "stehen", person: "Sigmund Freud", zeit: "1923",
+    id: "freud", symbol: "🧊", dim: "leib", haltung: "stehen", person: "Sigmund Freud", zeit: "1923",
     titel: "Der Mensch als triebbestimmtes Wesen",
     these: "Das meiste in unserer Seele ist unbewusst – wie ein Eisberg, von dem nur die Spitze aus dem Wasser ragt. Das Es will Triebe befriedigen, das Über-Ich hält Verbote dagegen, das Ich muss zwischen beiden und der Wirklichkeit vermitteln.",
     begriffe: [["Es – Ich – Über-Ich", "Instanzenmodell: Triebe, vermittelndes Selbst, verinnerlichte Normen (Gewissen)."], ["Abwehrmechanismus", "Unbewusster Schutz vor unangenehmen Gefühlen, z. B. Verdrängung oder Ausreden (Rationalisierung)."]],
@@ -161,7 +161,7 @@ export const BILDER = [
 
   /* ---------- Gemeinschaft ---------- */
   {
-    id: "hobbes", dim: "gemeinschaft", haltung: "abwehr", person: "Thomas Hobbes", zeit: "1651",
+    id: "hobbes", symbol: "🐺", dim: "gemeinschaft", haltung: "abwehr", person: "Thomas Hobbes", zeit: "1651",
     titel: "Der Mensch als Konkurrent",
     these: "Ohne Staat würde jeder nur an sich denken, misstrauen und um Macht kämpfen: ein Krieg aller gegen alle. Aus Angst und Vernunft schließen die Menschen einen Vertrag und übertragen die Macht einem starken Herrscher, dem Leviathan.",
     begriffe: [["Naturzustand", "Gedankenexperiment: Wie lebten Menschen ohne Staat und Gesetz?"], ["Gesellschaftsvertrag", "Menschen geben freiwillig Freiheit ab, um Sicherheit zu bekommen."]],
@@ -172,7 +172,7 @@ export const BILDER = [
     achsen: { moral: -2, freiheit: -1, sozial: -1, kultur: -1, geist: -2, sonder: 1 }
   },
   {
-    id: "rousseau", dim: "gemeinschaft", haltung: "sitzen", person: "Jean-Jacques Rousseau", zeit: "1755",
+    id: "rousseau", symbol: "🌳", dim: "gemeinschaft", haltung: "sitzen", person: "Jean-Jacques Rousseau", zeit: "1755",
     titel: "Der Mensch als ursprünglich friedliches Wesen",
     these: "Im Naturzustand lebt der Mensch friedlich, genügsam und mit Mitleid für andere. Erst Eigentum und Vergleich mit anderen machen ihn eitel, neidisch und ungleich. Typisch menschlich ist die Fähigkeit, sich zu vervollkommnen – oder zu verderben.",
     begriffe: [["perfectibilité", "Die Fähigkeit, sich zu entwickeln und zu verändern, im Guten wie im Schlechten."], ["amour-propre", "Eigenliebe, die aus dem Vergleich mit anderen entsteht."]],
@@ -183,7 +183,7 @@ export const BILDER = [
     achsen: { moral: 1, freiheit: 1, sozial: -1, kultur: 1, geist: 1, sonder: 1 }
   },
   {
-    id: "dahrendorf", dim: "gemeinschaft", haltung: "stehen", person: "Ralf Dahrendorf", zeit: "1958",
+    id: "dahrendorf", symbol: "🎭", dim: "gemeinschaft", haltung: "stehen", person: "Ralf Dahrendorf", zeit: "1958",
     titel: "Der Mensch als Rollenträger",
     these: "In der Gesellschaft ist jeder Mensch Träger vieler Rollen: Schülerin, Tochter, Kellnerin, Torwartin. An jede Rolle knüpfen andere Erwartungen, und wer sie verletzt, wird bestraft. Diese „ärgerliche Tatsache der Gesellschaft“ kann niemand abschütteln.",
     begriffe: [["homo sociologicus", "Der Mensch, wie die Soziologie ihn sieht: als Bündel sozialer Rollen."], ["Muss-, Soll-, Kann-Erwartung", "Abgestuft verbindliche Erwartungen – von Gesetz über Sitte bis Gewohnheit."], ["Rollenkonflikt", "Zwei Rollen verlangen Unvereinbares zur selben Zeit."]],
@@ -194,7 +194,7 @@ export const BILDER = [
     achsen: { moral: 0, freiheit: -1, sozial: 2, kultur: 1, geist: 0, sonder: 0 }
   },
   {
-    id: "marx", dim: "gemeinschaft", haltung: "stehen", person: "Karl Marx", zeit: "1844",
+    id: "marx", symbol: "🔨", dim: "gemeinschaft", haltung: "stehen", person: "Karl Marx", zeit: "1844",
     titel: "Der Mensch als arbeitendes Gattungswesen",
     these: "Der Mensch verwirklicht sich, indem er arbeitet und die Natur gestaltet. Was er ist, hängt von den gesellschaftlichen Verhältnissen ab, in denen er lebt. Im Kapitalismus wird die Arbeit ihm fremd: Das Produkt gehört ihm nicht, die Tätigkeit macht keinen Sinn.",
     begriffe: [["Gattungswesen", "Der Mensch als Teil der Menschheit, der durch freie, bewusste Arbeit sein Wesen zeigt."], ["Entfremdung", "Man erkennt sich in seiner Arbeit, im Produkt und in den Mitmenschen nicht mehr wieder."]],
@@ -205,7 +205,7 @@ export const BILDER = [
     achsen: { moral: 1, freiheit: 0, sozial: 2, kultur: 2, geist: -2, sonder: 1 }
   },
   {
-    id: "buber", dim: "gemeinschaft", haltung: "sprechen", person: "Martin Buber", zeit: "1923",
+    id: "buber", symbol: "🤝", dim: "gemeinschaft", haltung: "sprechen", person: "Martin Buber", zeit: "1923",
     titel: "Der Mensch als Wesen der Begegnung",
     these: "Der Mensch wird erst im Gegenüber zum Ich. Es gibt zwei Haltungen: Ich–Es, wenn ich etwas benutze oder beobachte, und Ich–Du, wenn ich einem anderen ganz begegne. Das wirkliche Leben ist Begegnung.",
     begriffe: [["Ich–Du", "Echte, gegenseitige Begegnung ohne Zweck."], ["Ich–Es", "Den anderen als Gegenstand sehen, den man kennt oder benutzt."]],
@@ -218,7 +218,7 @@ export const BILDER = [
 
   /* ---------- Freiheit & Selbst ---------- */
   {
-    id: "pico", dim: "freiheit", haltung: "offen", person: "Giovanni Pico della Mirandola", zeit: "1486",
+    id: "pico", symbol: "🪜", dim: "freiheit", haltung: "offen", person: "Giovanni Pico della Mirandola", zeit: "1486",
     titel: "Der Mensch als sein eigener Bildhauer",
     these: "Gott hat allen Wesen einen festen Platz gegeben, nur dem Menschen nicht. Er kann selbst wählen, ob er zum Tier herabsinkt oder zum Göttlichen aufsteigt. Gerade darin liegt seine Würde.",
     begriffe: [["dignitas hominis", "Die Würde des Menschen – bei Pico seine Freiheit, sich selbst zu formen."], ["Selbstbestimmung", "Man ist nicht festgelegt, sondern gestaltet sich."]],
@@ -229,7 +229,7 @@ export const BILDER = [
     achsen: { moral: 0, freiheit: 2, sozial: -1, kultur: 2, geist: 1, sonder: 2 }
   },
   {
-    id: "sartre", dim: "freiheit", haltung: "gehen", person: "Jean-Paul Sartre", zeit: "1946", abi: true,
+    id: "sartre", symbol: "👣", dim: "freiheit", haltung: "gehen", person: "Jean-Paul Sartre", zeit: "1946",
     titel: "Der Mensch als Entwurf",
     these: "Es gibt keine vorgegebene menschliche Natur. Der Mensch existiert zuerst und bestimmt erst durch sein Handeln, wer er ist. Er ist zur Freiheit verurteilt und trägt die volle Verantwortung – auch dafür, welches Bild vom Menschen er durch seine Wahl entwirft.",
     begriffe: [["Existenz vor Essenz", "Erst bin ich da (Existenz), dann mache ich mich zu etwas (Wesen, Essenz). Bei einem Messer ist es umgekehrt: Sein Zweck steht vorher fest."], ["Entwurf", "Der Mensch wirft sich auf die Zukunft hin, er plant und wählt sich."], ["Unaufrichtigkeit", "Sich hinter Ausreden verstecken: „Ich bin halt so.“"]],
@@ -240,7 +240,7 @@ export const BILDER = [
     achsen: { moral: 0, freiheit: 2, sozial: -1, kultur: 2, geist: 1, sonder: 2 }
   },
   {
-    id: "camus", dim: "freiheit", haltung: "schieben", person: "Albert Camus", zeit: "1942",
+    id: "camus", symbol: "🪨", dim: "freiheit", haltung: "schieben", person: "Albert Camus", zeit: "1942",
     titel: "Der Mensch im Absurden",
     these: "Der Mensch fragt nach Sinn, aber die Welt schweigt. Aus diesem Widerspruch entsteht das Absurde. Camus’ Antwort ist weder Flucht noch Verzweiflung, sondern Auflehnung: Wie Sisyphos seinen Stein rollt, kann der Mensch das sinnlose Tun bejahen.",
     begriffe: [["das Absurde", "Der Zusammenstoß zwischen unserer Suche nach Sinn und einer Welt, die keinen liefert."], ["Revolte", "Trotzig weiterleben und handeln, obwohl kein höherer Sinn garantiert ist."]],
@@ -251,7 +251,7 @@ export const BILDER = [
     achsen: { moral: 0, freiheit: 2, sozial: 0, kultur: 1, geist: 0, sonder: 1 }
   },
   {
-    id: "plessner", dim: "freiheit", haltung: "stehen", person: "Helmuth Plessner", zeit: "1928",
+    id: "plessner", symbol: "🪞", dim: "freiheit", haltung: "stehen", person: "Helmuth Plessner", zeit: "1928",
     titel: "Der Mensch als exzentrisches Wesen",
     these: "Ein Tier lebt aus seiner Mitte heraus. Der Mensch lebt auch aus seiner Mitte, kann aber zugleich Abstand nehmen und sich von außen sehen. Er ist sein Leib und hat einen Körper. Weil nichts fertig ist, muss er sein Leben erst führen.",
     begriffe: [["exzentrische Positionalität", "In sich stehen und sich zugleich von außen betrachten können."], ["Leib sein – Körper haben", "Ich bin mein Leib (ich spüre), und ich habe einen Körper (den ich pflegen, zeigen, trainieren kann)."], ["natürliche Künstlichkeit", "Es ist die Natur des Menschen, sich Kultur zu schaffen."]],
@@ -262,7 +262,7 @@ export const BILDER = [
     achsen: { moral: 0, freiheit: 1, sozial: 1, kultur: 2, geist: 0, sonder: 2 }
   },
   {
-    id: "bieri", dim: "freiheit", haltung: "denker", person: "Peter Bieri", zeit: "2001",
+    id: "bieri", symbol: "🧭", dim: "freiheit", haltung: "denker", person: "Peter Bieri", zeit: "2001",
     titel: "Der Mensch als bedingt frei",
     these: "Freiheit heißt nicht, dass ein Wille aus dem Nichts entsteht. Frei ist, wer aus eigenen Gründen handelt, die er überlegt und sich angeeignet hat – auch wenn sein Wille Ursachen hat. Freiheit und Determinismus schließen sich deshalb nicht aus.",
     begriffe: [["Kompatibilismus", "Freiheit und Determinismus sind vereinbar."], ["Handlungsfreiheit – Willensfreiheit", "Tun können, was man will – und wollen können, was man nach Überlegung für richtig hält."]],
@@ -275,7 +275,7 @@ export const BILDER = [
 
   /* ---------- Glaube & Zeit ---------- */
   {
-    id: "christlich", dim: "sinn", haltung: "offen", person: "Bibel, Genesis 1", zeit: "Judentum und Christentum",
+    id: "christlich", symbol: "🕊️", dim: "sinn", haltung: "offen", person: "Bibel, Genesis 1", zeit: "Judentum und Christentum",
     titel: "Der Mensch als Ebenbild Gottes",
     these: "Der Mensch ist Geschöpf Gottes und zugleich sein Ebenbild. Daraus folgt eine Würde, die niemand verdienen oder verlieren kann. Der Mensch ist frei, aber fehlbar, und auf Vergebung angewiesen. Er soll die Schöpfung bewahren.",
     begriffe: [["imago Dei", "Ebenbildlichkeit: Jeder Mensch spiegelt etwas von Gott."], ["Sünde und Gnade", "Der Mensch verfehlt das Gute, kann aber Vergebung und Neuanfang erfahren."]],
@@ -286,7 +286,7 @@ export const BILDER = [
     achsen: { moral: 0, freiheit: 1, sozial: 1, kultur: 0, geist: 2, sonder: 2 }
   },
   {
-    id: "buddhistisch", dim: "sinn", haltung: "meditieren", person: "Siddhartha Gautama (Buddha)", zeit: "5. Jh. v. Chr.",
+    id: "buddhistisch", symbol: "☸️", dim: "sinn", haltung: "meditieren", person: "Siddhartha Gautama (Buddha)", zeit: "5. Jh. v. Chr.",
     titel: "Der Mensch ohne festes Selbst",
     these: "Alles Leben ist von Leiden geprägt, das aus Gier und Anhaften entsteht. Ein festes, unveränderliches Ich gibt es nicht: Der Mensch ist ein Strom von Körper, Gefühl und Bewusstsein. Wer das erkennt und den achtfachen Pfad geht, kann frei vom Leiden werden.",
     begriffe: [["Anatta", "Nicht-Selbst: Es gibt keinen ewigen Kern im Menschen."], ["Karma und Samsara", "Taten haben Folgen; der Kreislauf der Wiedergeburten."], ["Vier edle Wahrheiten", "Leiden, seine Ursache, sein Ende und der Weg dorthin."]],
@@ -297,7 +297,7 @@ export const BILDER = [
     achsen: { moral: 1, freiheit: 1, sozial: 1, kultur: 0, geist: 0, sonder: -1 }
   },
   {
-    id: "transhumanismus", dim: "sinn", haltung: "aufrecht", person: "Julian Huxley, Nick Bostrom", zeit: "seit 1957",
+    id: "transhumanismus", symbol: "🦾", dim: "sinn", haltung: "aufrecht", person: "Julian Huxley, Nick Bostrom", zeit: "seit 1957",
     titel: "Der Mensch als Auslaufmodell?",
     these: "Der heutige Mensch ist nur eine Zwischenstufe. Mit Technik sollen Krankheit, Alter und die Grenzen des Denkens überwunden werden: Prothesen, Gentechnik, Implantate, vielleicht ein Hochladen des Geistes. Kritiker fürchten, dass dabei verloren geht, was Menschsein ausmacht.",
     begriffe: [["Enhancement", "Verbesserung gesunder Menschen über das Normale hinaus."], ["Posthumanismus", "Kritik an der Sonderstellung des Menschen: Er ist Teil eines Netzes mit Tieren, Maschinen, Umwelt."]],
@@ -308,7 +308,7 @@ export const BILDER = [
     achsen: { moral: 0, freiheit: 1, sozial: -1, kultur: 2, geist: -2, sonder: -1 }
   },
   {
-    id: "augustinus", dim: "sinn", haltung: "denker", person: "Augustinus", zeit: "um 400",
+    id: "augustinus", symbol: "⏳", dim: "sinn", haltung: "denker", person: "Augustinus", zeit: "um 400",
     titel: "Der Mensch als zeitliches Wesen",
     these: "Was ist Zeit? Vergangenheit gibt es nur noch als Erinnerung, Zukunft nur als Erwartung, Gegenwart nur als Aufmerksamkeit. Zeit existiert also im Geist des Menschen. Er erlebt sein Leben als ausgedehnten, endlichen Weg.",
     begriffe: [["Zeitlichkeit", "Der Mensch weiß, dass er endlich ist, und lebt zwischen Erinnern und Erwarten."], ["distentio animi", "Ausdehnung der Seele: Zeit als Spannweite des Bewusstseins."]],
@@ -319,7 +319,7 @@ export const BILDER = [
     achsen: { moral: 0, freiheit: 1, sozial: 0, kultur: 0, geist: 2, sonder: 2 }
   },
   {
-    id: "rosa", dim: "sinn", haltung: "gehen", person: "Hartmut Rosa", zeit: "2005",
+    id: "rosa", symbol: "⏱️", dim: "sinn", haltung: "gehen", person: "Hartmut Rosa", zeit: "2005",
     titel: "Der Mensch in der Beschleunigung",
     these: "Technik, Wirtschaft und Lebenstempo beschleunigen sich immer weiter. Obwohl wir Zeit sparen, haben wir immer weniger davon. Der Mensch gerät in einen Steigerungszwang und verliert die Beziehung zur Welt, die Rosa Resonanz nennt.",
     begriffe: [["Beschleunigung", "Mehr Ereignisse pro Zeiteinheit – in Technik, Gesellschaft und Alltag."], ["Resonanz", "Eine lebendige Beziehung, in der uns etwas berührt und wir antworten."]],
@@ -335,29 +335,11 @@ export const BILDER = [
 export const BRILLE = {
   situation: "Lena schreibt in der Mathe-Klausur vom Nachbarn ab. Die Lehrerin bemerkt es.",
   sichten: [
-    { id: "hobbes", erklaerung: "Jeder sucht seinen Vorteil. Ohne Kontrolle hätte Lena es immer wieder getan.", folge: "Strenge Aufsicht und klare Strafe – sonst machen es bald alle." },
-    { id: "rousseau", erklaerung: "Der Druck durch Noten und Vergleich hat Lena dazu gebracht. Von sich aus wäre sie ehrlich.", folge: "Weniger Konkurrenz, mehr Lernen ohne Notendruck." },
-    { id: "hirn", erklaerung: "Stress und Angst haben im Gehirn eine Kurzschlussreaktion ausgelöst.", folge: "Nicht bestrafen, sondern verstehen und künftig Stress verringern." },
-    { id: "sartre", erklaerung: "Lena hat sich entschieden. „Ich hatte keine Wahl“ wäre eine Ausrede.", folge: "Sie muss die Verantwortung übernehmen und für sich klären, wer sie sein will." },
-    { id: "dahrendorf", erklaerung: "Die Rolle „gute Schülerin“ und die Erwartungen der Eltern standen gegen die Muss-Erwartung „nicht täuschen“.", folge: "Die Sanktion (Note 6) sichert die Regel. Im Gespräch kann man den Rollenkonflikt klären." },
-    { id: "kant", erklaerung: "Lena hat gegen eine Regel gehandelt, die nicht alle befolgen könnten, ohne dass Prüfungen sinnlos würden.", folge: "Sie ist verantwortlich, weil sie vernünftig urteilen kann – und verdient zugleich Achtung als Person." }
+    { id: "hobbes", titel: "Eigennutz ohne Kontrolle", erklaerung: "Jeder sucht seinen Vorteil. Ohne Kontrolle hätte Lena es immer wieder getan.", folge: "Strenge Aufsicht und klare Strafe – sonst machen es bald alle." },
+    { id: "rousseau", titel: "Der Druck hat sie verdorben", erklaerung: "Der Druck durch Noten und Vergleich hat Lena dazu gebracht. Von sich aus wäre sie ehrlich.", folge: "Weniger Konkurrenz, mehr Lernen ohne Notendruck." },
+    { id: "hirn", titel: "Das Gehirn hat entschieden", erklaerung: "Stress und Angst haben im Gehirn eine Kurzschlussreaktion ausgelöst.", folge: "Nicht bestrafen, sondern verstehen und künftig Stress verringern." },
+    { id: "sartre", titel: "Sie hat gewählt", erklaerung: "Lena hat sich entschieden. „Ich hatte keine Wahl“ wäre eine Ausrede.", folge: "Sie muss die Verantwortung übernehmen und für sich klären, wer sie sein will." },
+    { id: "dahrendorf", titel: "Rollen im Konflikt", erklaerung: "Die Rolle „gute Schülerin“ und die Erwartungen der Eltern standen gegen die Muss-Erwartung „nicht täuschen“.", folge: "Die Sanktion (Note 6) sichert die Regel. Im Gespräch kann man den Rollenkonflikt klären." },
+    { id: "kant", titel: "Eine vernünftige Person hat gegen die Regel gehandelt", erklaerung: "Lena hat gegen eine Regel gehandelt, die nicht alle befolgen könnten, ohne dass Prüfungen sinnlos würden.", folge: "Sie ist verantwortlich, weil sie vernünftig urteilen kann – und verdient zugleich Achtung als Person." }
   ]
 };
-
-// Übung: Aussage → passendes Menschenbild
-export const UEBUNG = [
-  { satz: "Ohne Polizei würde jeder nur an sich denken.", richtig: "hobbes" },
-  { satz: "Wir brauchen Kleidung, Häuser und Regeln, weil uns die Natur nicht ausgestattet hat.", richtig: "gehlen" },
-  { satz: "Ein Hund sieht im Ball nur ein Spielzeug. Ich kann fragen, woraus der Ball besteht.", richtig: "scheler" },
-  { satz: "„Ich bin halt so“ ist keine Entschuldigung. Du machst dich selbst zu dem, was du bist.", richtig: "sartre" },
-  { satz: "Was ich will, entscheidet mein Gehirn, bevor ich es merke.", richtig: "hirn" },
-  { satz: "Vieles, was wir tun, steuern Wünsche, die uns gar nicht bewusst sind.", richtig: "freud" },
-  { satz: "Als Schülerin, Tochter und Kellnerin erfülle ich jeden Tag andere Erwartungen.", richtig: "dahrendorf" },
-  { satz: "Jeder Mensch hat einen Wert, der sich nicht verrechnen lässt – weil er vernünftig ist.", richtig: "kant" },
-  { satz: "Ich bin vor allem ein denkendes Ding; mein Körper ist nur Materie.", richtig: "descartes" },
-  { satz: "Mensch und Schimpanse haben gemeinsame Vorfahren.", richtig: "darwin" },
-  { satz: "Ich sehe mich beim Reden selbst von außen – und werde rot.", richtig: "plessner" },
-  { satz: "Ich bin frei, wenn ich aus Gründen handle, die ich wirklich zu meinen gemacht habe.", richtig: "bieri" },
-  { satz: "Erst der Vergleich mit anderen macht uns neidisch und unzufrieden.", richtig: "rousseau" },
-  { satz: "Mit einem Implantat könnte ich bald besser sehen als jeder Mensch.", richtig: "transhumanismus" }
-];

@@ -114,7 +114,7 @@ function mische(a, b, t) {
   return o;
 }
 
-export function baueBuehne(host, { onPick, etikett } = {}) {
+export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
@@ -158,30 +158,32 @@ export function baueBuehne(host, { onPick, etikett } = {}) {
   const boden = new THREE.Mesh(new THREE.CircleGeometry(60, 64), new THREE.MeshStandardMaterial({ color: 0xe2d8c8, roughness: 0.95 }));
   boden.rotation.x = -Math.PI / 2; boden.receiveShadow = true; scene.add(boden);
 
-  const figurRaum = new THREE.Group();
-  scene.add(figurRaum);
-  const sockelMat = new THREE.MeshStandardMaterial({ color: STEIN, roughness: 0.85 });
-  const sockel = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.32, 0.28, 72), sockelMat);
-  sockel.position.y = 0.14; sockel.receiveShadow = true; sockel.castShadow = true;
-  figurRaum.add(sockel);
   const DIMS = ["natur", "vernunft", "leib", "gemeinschaft", "freiheit", "sinn"];
-  const felder = {};
-  DIMS.forEach((d, i) => {
-    const a0 = Math.PI / 2 - (i + 0.5) * (Math.PI * 2 / 6) + 0.04;
-    const geo = new THREE.RingGeometry(1.08, 1.24, 24, 1, a0, Math.PI * 2 / 6 - 0.08);
-    geo.rotateX(-Math.PI / 2);
-    const m = new THREE.MeshStandardMaterial({ color: FARBE[d], roughness: 0.6, transparent: true, opacity: 0.28, emissive: FARBE[d], emissiveIntensity: 0 });
-    const f = new THREE.Mesh(geo, m); f.position.y = 0.282; figurRaum.add(f); felder[d] = m;
-  });
-
-  const gips = new THREE.MeshStandardMaterial({ color: GIPS, roughness: 0.72 });
-  const gelenk = new THREE.MeshStandardMaterial({ color: GIPS_DUNKEL, roughness: 0.7 });
-  const held = puppe(gips, gelenk);
-  const heldWurzel = new THREE.Group();
-  heldWurzel.position.y = 0.28;
-  heldWurzel.add(held.wurzel);
-  figurRaum.add(heldWurzel);
-  setzeHaltung(held, HALTUNG.stehen);
+  const sockelMat = new THREE.MeshStandardMaterial({ color: STEIN, roughness: 0.85 });
+  // Eine Station = Sockel + Gliederpuppe + Requisiten. Zwei Stationen erlauben den Vergleich.
+  function baueStation() {
+    const raum = new THREE.Group(); scene.add(raum);
+    const sockel = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.32, 0.28, 72), sockelMat);
+    sockel.position.y = 0.14; sockel.receiveShadow = true; sockel.castShadow = true;
+    raum.add(sockel);
+    const felder = {};
+    DIMS.forEach((d, i) => {
+      const a0 = Math.PI / 2 - (i + 0.5) * (Math.PI * 2 / 6) + 0.04;
+      const geo = new THREE.RingGeometry(1.08, 1.24, 24, 1, a0, Math.PI * 2 / 6 - 0.08);
+      geo.rotateX(-Math.PI / 2);
+      const m = new THREE.MeshStandardMaterial({ color: FARBE[d], roughness: 0.6, transparent: true, opacity: 0.28, emissive: FARBE[d], emissiveIntensity: 0 });
+      const f = new THREE.Mesh(geo, m); f.position.y = 0.282; raum.add(f); felder[d] = m;
+    });
+    const gips = new THREE.MeshStandardMaterial({ color: GIPS, roughness: 0.72 });
+    const gelenk = new THREE.MeshStandardMaterial({ color: GIPS_DUNKEL, roughness: 0.7 });
+    const held = puppe(gips, gelenk);
+    const heldWurzel = new THREE.Group();
+    heldWurzel.position.y = 0.28;
+    heldWurzel.add(held.wurzel);
+    raum.add(heldWurzel);
+    setzeHaltung(held, HALTUNG.stehen);
+    return { raum, sockel, felder, gips, gelenk, held, heldWurzel, req: null, tick: null, von: HALTUNG.stehen, nach: HALTUNG.stehen, tH: 1, bild: null };
+  }
 
   /* ----- Werkzeuge für Requisiten ----- */
   const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, ...o });
@@ -216,7 +218,7 @@ export function baueBuehne(host, { onPick, etikett } = {}) {
   /* ----- Requisiten je Menschenbild: Aufbau + optionale Bewegung ----- */
   // Jede Funktion bekommt eine leere Gruppe g und gibt optional tick(t) zurück.
   const REQ = {
-    darwin(g) { // Stammbaum: Schimpanse und Mensch auf zwei Ästen eines gemeinsamen Vorfahren
+    darwin(g, S) { // Stammbaum: Schimpanse und Mensch auf zwei Ästen eines gemeinsamen Vorfahren
       // Stammbaum als leuchtende Linie auf dem Boden: ein Vorfahr, zwei Äste
       const linie = leuchten(0xc9a35a, 0.6);
       const vor = new THREE.Vector3(1.3, 0.03, -1.7), mensch = new THREE.Vector3(0.45, 0.03, -1.2), affe = new THREE.Vector3(2.3, 0.03, -0.45);
@@ -228,9 +230,9 @@ export function baueBuehne(host, { onPick, etikett } = {}) {
       const vorfahr = kug(0.1, leuchten(0xc9a35a, 1)); vorfahr.position.copy(vor); g.add(vorfahr);
       const platte = zyl(0.55, 0.6, 0.16, mat(STEIN), 40); platte.position.set(2.35, 0.08, 0.1); g.add(platte);
       const schimp = nebenPuppe("hocken", mat(0x7d6550), 0.92); schimp.wurzel.position.set(2.35, 0.16, 0.1); schimp.wurzel.rotation.y = -1.2; g.add(schimp.wurzel);
-      held.zusatz = { y: 0, ry: 0.5, x: -0.2 };
+      S.held.zusatz = {};
     },
-    gehlen(g) { // Mängelwesen: ohne Fell und Krallen – erst Haus, Feuer und Werkzeug machen das Leben möglich
+    gehlen(g, S) { // Mängelwesen: ohne Fell und Krallen – erst Haus, Feuer und Werkzeug machen das Leben möglich
       const holz = mat(0x9a7650);
       const haus = new THREE.Group(); haus.position.set(1.95, 0, -1.2); haus.rotation.y = -0.5; g.add(haus);
       const w = box(1.1, 0.8, 0.9, mat(0xcdb48c)); w.position.y = 0.4; haus.add(w);
@@ -240,26 +242,26 @@ export function baueBuehne(host, { onPick, etikett } = {}) {
       for (let i = 0; i < 4; i++) { const s = zyl(0.035, 0.035, 0.6, holz); s.rotation.z = Math.PI / 2; s.rotation.y = i * Math.PI / 4; s.position.y = 0.05; feuer.add(s); }
       const flamme = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.45, 12), leuchten(0xff9a3c, 1.4)); flamme.position.y = 0.28; feuer.add(flamme);
       const licht = new THREE.PointLight(0xff9a3c, 2.5, 3); licht.position.y = 0.5; feuer.add(licht);
-      const speer = zyl(0.02, 0.02, 1.7, holz); speer.position.set(0, -0.15, 0); held.rHand.add(speer); g.userData.aufraeumen = () => held.rHand.remove(speer);
+      const speer = zyl(0.02, 0.02, 1.7, holz); speer.position.set(0, -0.15, 0); S.held.rHand.add(speer); g.userData.aufraeumen = () => S.held.rHand.remove(speer);
       return (t) => { flamme.scale.set(1, 0.85 + 0.2 * Math.sin(t * 9), 1); licht.intensity = 2.2 + 0.6 * Math.sin(t * 7); };
     },
-    scheler(g) { // Weltoffenheit: ein offener Rahmen, dahinter ein weiter Horizont statt einer festen Umwelt
+    scheler(g, S) { // Weltoffenheit: ein offener Rahmen, dahinter ein weiter Horizont statt einer festen Umwelt
       const rahmenM = mat(0x6d5a45);
       const r = new THREE.Group(); r.position.set(1.75, 0, -0.3); r.rotation.y = -1.1; g.add(r);
       for (const x of [-0.6, 0.6]) { const p = box(0.08, 2.1, 0.08, rahmenM); p.position.set(x, 1.05, 0); r.add(p); }
       const o = box(1.28, 0.08, 0.08, rahmenM); o.position.y = 2.1; r.add(o);
       const sonne = kug(0.45, leuchten(0xffd27a, 1.1)); sonne.position.set(5, 1.4, -2.5); g.add(sonne);
-      held.zusatz = { y: 0, ry: 1.0, x: -0.15 };
+      S.held.zusatz = {};
       return (t) => { sonne.position.y = 1.4 + 0.08 * Math.sin(t * 0.8); };
     },
-    nietzsche(g) { // Seil zwischen zwei Masten: der Mensch als Übergang, der sich selbst überwinden soll
+    nietzsche(g, S) { // Seil zwischen zwei Masten: der Mensch als Übergang, der sich selbst überwinden soll
       const m = mat(0x6d5a45);
       for (const z of [-2.2, 2.2]) { const p = zyl(0.05, 0.06, 1.5, m); p.position.set(0, 0.75, z); g.add(p); }
       const seil = zyl(0.012, 0.012, 4.4, mat(0x3a3128)); seil.rotation.x = Math.PI / 2; seil.position.y = 1.35; g.add(seil);
-      held.zusatz = { y: 1.07, ry: 0, x: 0 };
-      return (t) => { held.wurzel.rotation.z = 0.08 * Math.sin(t * 1.6); };
+      S.held.zusatz = { y: 1.07 };
+      return (t) => { S.held.wurzel.rotation.z = 0.08 * Math.sin(t * 1.6); };
     },
-    aristoteles(g) { // Mit anderen sprechen und beraten: Kreis von Gesprächspartnern zwischen zwei Säulen
+    aristoteles(g, S) { // Mit anderen sprechen und beraten: Kreis von Gesprächspartnern zwischen zwei Säulen
       const m = mat(0xd5c9b5);
       for (const x of [-2.1, 2.1]) { const s = zyl(0.16, 0.18, 2.4, mat(0xe6dccb), 18); s.position.set(x, 1.2, -1.6); g.add(s); }
       for (let i = 0; i < 4; i++) {
@@ -270,7 +272,7 @@ export function baueBuehne(host, { onPick, etikett } = {}) {
         g.add(p.wurzel);
       }
     },
-    kant(g) { // „Der bestirnte Himmel über mir und das moralische Gesetz in mir“
+    kant(g, S) { // „Der bestirnte Himmel über mir und das moralische Gesetz in mir“
       const sterne = new THREE.Group(); g.add(sterne);
       const sm = leuchten(0xfff1c8, 1.5);
       let z = 7;
@@ -279,22 +281,22 @@ export function baueBuehne(host, { onPick, etikett } = {}) {
         const a = Math.PI * (0.15 + 0.7 * zufall()), r = 4 + zufall() * 3;
         const s = kug(0.02 + zufall() * 0.025, sm); s.position.set(Math.cos(a) * r, 2.2 + zufall() * 2.6, -Math.sin(a) * r); sterne.add(s);
       }
-      const kern = kug(0.06, leuchten(0xffd27a, 2.2)); kern.position.set(0, 0.42, 0.13); held.rumpf.add(kern);
-      g.userData.aufraeumen = () => held.rumpf.remove(kern);
+      const kern = kug(0.06, leuchten(0xffd27a, 2.2)); kern.position.set(0, 0.42, 0.13); S.held.rumpf.add(kern);
+      g.userData.aufraeumen = () => S.held.rumpf.remove(kern);
       return (t) => { sterne.rotation.y = 0.15 * Math.sin(t * 0.1); kern.scale.setScalar(1 + 0.15 * Math.sin(t * 2)); };
     },
-    descartes(g) { // Zwei Substanzen: ein denkendes Licht über dem Kopf, ein Körper wie eine Maschine
+    descartes(g, S) { // Zwei Substanzen: ein denkendes Licht über dem Kopf, ein Körper wie eine Maschine
       const geist = kug(0.16, leuchten(0x9fc2ff, 1.3)); g.add(geist);
       const faden = zyl(0.006, 0.006, 0.5, leuchten(0x9fc2ff, 0.8)); g.add(faden);
-      gips.color.set(0xcfcac2);
-      g.userData.aufraeumen = () => gips.color.set(GIPS);
+      S.gips.color.set(0xcfcac2);
+      g.userData.aufraeumen = () => S.gips.color.set(GIPS);
       return (t) => {
-        const k = new THREE.Vector3(); held.kopfMesh.getWorldPosition(k);
+        const k = new THREE.Vector3(); S.held.kopfMesh.getWorldPosition(k);
         geist.position.set(k.x, k.y + 0.5 + 0.05 * Math.sin(t * 1.5), k.z);
         faden.position.set(k.x, k.y + 0.26, k.z);
       };
     },
-    cassirer(g) { // Symbole: Schrift, Zahl, Note, Bild schweben um den Menschen – er lebt in einer Welt aus Zeichen
+    cassirer(g, S) { // Symbole: Schrift, Zahl, Note, Bild schweben um den Menschen – er lebt in einer Welt aus Zeichen
       const formen = [
         new THREE.TorusGeometry(0.16, 0.04, 10, 28), new THREE.BoxGeometry(0.26, 0.26, 0.04),
         new THREE.ConeGeometry(0.17, 0.3, 3), new THREE.OctahedronGeometry(0.17)
@@ -306,35 +308,35 @@ export function baueBuehne(host, { onPick, etikett } = {}) {
       });
       return (t) => { ring.rotation.y = t * 0.35; ring.children.forEach((c, i) => { c.rotation.y = t + i; c.position.y = 1.8 + 0.08 * Math.sin(t * 1.4 + i); }); };
     },
-    platon(g) { // Die Seele löst sich vom Körper: ein heller Abdruck steigt aus der liegenden Figur auf
+    platon(g, S) { // Die Seele löst sich vom Körper: ein heller Abdruck steigt aus der liegenden Figur auf
       const seele = nebenPuppe("offen", glas(0xbcd3ff, 0.35)); seele.wurzel.position.y = 1.2; g.add(seele.wurzel);
       return (t) => { const k = (t * 0.18) % 1; seele.wurzel.position.y = 0.4 + k * 1.6; seele.wurzel.children.forEach(() => {}); seele.wurzel.traverse((o) => { if (o.material) o.material.opacity = 0.42 * (1 - k); }); };
     },
-    lamettrie(g) { // Der Mensch als Maschine: Zahnräder im Brustkorb, Metallglanz
+    lamettrie(g, S) { // Der Mensch als Maschine: Zahnräder im Brustkorb, Metallglanz
       const m = mat(0x9c8a6a, { metalness: 0.6, roughness: 0.35 });
       const z1 = zahnrad(0.12, m), z2 = zahnrad(0.08, m);
       z1.position.set(0.04, 0.38, 0.13); z2.position.set(-0.1, 0.24, 0.12);
-      held.rumpf.add(z1, z2);
-      gips.color.set(0xc9c3b8); gips.metalness = 0.35; gips.roughness = 0.45;
-      g.userData.aufraeumen = () => { held.rumpf.remove(z1, z2); gips.color.set(GIPS); gips.metalness = 0; gips.roughness = 0.72; };
+      S.held.rumpf.add(z1, z2);
+      S.gips.color.set(0xc9c3b8); S.gips.metalness = 0.35; S.gips.roughness = 0.45;
+      g.userData.aufraeumen = () => { S.held.rumpf.remove(z1, z2); S.gips.color.set(GIPS); S.gips.metalness = 0; S.gips.roughness = 0.72; };
       return (t) => { z1.rotation.z = t * 1.2; z2.rotation.z = -t * 1.8; };
     },
-    hirn(g) { // Neuronen feuern, Fäden laufen nach oben wie bei einer Marionette
+    hirn(g, S) { // Neuronen feuern, Fäden laufen nach oben wie bei einer Marionette
       const kreuz = new THREE.Group(); kreuz.position.y = 3.1; g.add(kreuz);
       const holz = mat(0x7a5a3a);
       const a = box(1.1, 0.06, 0.06, holz), b = box(0.06, 0.06, 0.7, holz); kreuz.add(a, b);
       const fm = new THREE.LineBasicMaterial({ color: 0x3a3128 });
       const linien = [];
-      const ziele = [held.lHand, held.rHand, held.kopfMesh];
+      const ziele = [S.held.lHand, S.held.rHand, S.held.kopfMesh];
       const punkte = [[0.5, 0, 0], [-0.5, 0, 0], [0, 0, 0.3]];
       for (let i = 0; i < 3; i++) { const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]); const l = new THREE.Line(geo, fm); g.add(l); linien.push(l); }
-      const hirn = kug(0.1, leuchten(0xff7aa8, 1.2)); hirn.position.set(0, 0.13, 0); held.kopfMesh.parent.add(hirn);
+      const hirn = kug(0.1, leuchten(0xff7aa8, 1.2)); hirn.position.set(0, 0.13, 0); S.held.kopfMesh.parent.add(hirn);
       g.userData.aufraeumen = () => hirn.parent && hirn.parent.remove(hirn);
       const v = new THREE.Vector3();
       return (t) => {
         hirn.material.emissiveIntensity = 0.6 + 0.8 * Math.abs(Math.sin(t * 4));
         kreuz.rotation.z = 0.12 * Math.sin(t * 1.3);
-        held.lSch.rotation.x = -0.4 - 0.35 * Math.sin(t * 1.3); held.rSch.rotation.x = -0.4 + 0.35 * Math.sin(t * 1.3);
+        S.held.lSch.rotation.x = -0.4 - 0.35 * Math.sin(t * 1.3); S.held.rSch.rotation.x = -0.4 + 0.35 * Math.sin(t * 1.3);
         linien.forEach((l, i) => {
           const p = l.geometry.attributes.position;
           v.set(...punkte[i]).applyMatrix4(kreuz.matrixWorld); p.setXYZ(0, v.x, v.y, v.z);
@@ -342,26 +344,26 @@ export function baueBuehne(host, { onPick, etikett } = {}) {
         });
       };
     },
-    freud(g) { // Eisberg: Nur ein kleiner Teil des Seelenlebens ist bewusst
+    freud(g, S) { // Eisberg: Nur ein kleiner Teil des Seelenlebens ist bewusst
       // Die Figur steht auf der Spitze eines Eisbergs; der größte Teil liegt unter Wasser
       const wasser = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 1.1, 64, 1, true), glas(0x4f8fb8, 0.28)); wasser.position.y = 0.55; g.add(wasser);
       const flaeche = new THREE.Mesh(new THREE.CircleGeometry(1.9, 64), glas(0x6fa6cc, 0.45)); flaeche.rotation.x = -Math.PI / 2; flaeche.position.y = 1.1; g.add(flaeche);
       const eisM = new THREE.MeshStandardMaterial({ color: 0xeaf4fb, roughness: 0.35, flatShading: true });
       const unten = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), eisM); unten.scale.set(1.5, 0.62, 1.3); unten.position.y = 0.55; g.add(unten);
       const spitze = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.4, 7), eisM); spitze.position.y = 1.25; g.add(spitze);
-      held.zusatz = { y: 1.17, ry: 0, x: 0, ohneSockel: true };
+      S.held.zusatz = { y: 1.17, ohneSockel: true };
       return (t) => { flaeche.position.y = 1.1 + 0.015 * Math.sin(t * 1.2); };
     },
-    hobbes(g) { // Naturzustand: zwei Menschen in Abwehrhaltung – ohne Staat traut keiner dem anderen
-      const p = nebenPuppe("abwehr", mat(0xb3a38c)); p.wurzel.position.set(0.5, 0.28, 0); p.wurzel.rotation.y = -Math.PI / 2; g.add(p.wurzel);
-      held.zusatz = { y: 0, ry: Math.PI / 2, x: -0.5 };
-      return (t) => { p.wurzel.position.x = 0.5 + 0.06 * Math.sin(t * 1.1); };
+    hobbes(g, S) { // Naturzustand: zwei Menschen in Abwehrhaltung – ohne Staat traut keiner dem anderen
+      const p = nebenPuppe("abwehr", mat(0xb3a38c)); p.wurzel.position.set(1.0, 0.28, 0.1); p.wurzel.rotation.y = -Math.PI / 2; g.add(p.wurzel);
+      S.held.zusatz = { ry: 1.0 };
+      return (t) => { p.wurzel.position.x = 1.0 + 0.06 * Math.sin(t * 1.1); };
     },
-    rousseau(g) { // Friedlich unter dem Baum: Der Naturmensch ist sich selbst genug
+    rousseau(g, S) { // Friedlich unter dem Baum: Der Naturmensch ist sich selbst genug
       const b = baum(2.6); b.position.set(-0.9, 0.28, -0.9); g.add(b);
-      held.zusatz = { y: 0, ry: 0.4, x: 0.25 };
+      S.held.zusatz = {};
     },
-    dahrendorf(g) { // Rollen: drei Masken mit Erwartungen schweben um den Kopf
+    dahrendorf(g, S) { // Rollen: drei Masken mit Erwartungen schweben um den Kopf
       const ring = new THREE.Group(); g.add(ring);
       [0xc08a2e, 0x2f5d9a, 0xb4463c].forEach((c, i) => {
         const mk = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 14, 0, Math.PI), mat(c, { side: THREE.DoubleSide }));
@@ -370,94 +372,94 @@ export function baueBuehne(host, { onPick, etikett } = {}) {
       });
       return (t) => { ring.rotation.y = t * 0.45; ring.children.forEach((m) => m.lookAt(0, 2.05, 0)); };
     },
-    marx(g) { // Arbeit: am Amboss ein Werkstück formen – der Mensch verwirklicht sich in dem, was er herstellt
+    marx(g, S) { // Arbeit: am Amboss ein Werkstück formen – der Mensch verwirklicht sich in dem, was er herstellt
       const eisen = mat(0x4a4d55, { metalness: 0.5, roughness: 0.4 });
       const amboss = new THREE.Group(); amboss.position.set(0, 0.28, 0.62); g.add(amboss);
       const fuss = box(0.24, 0.42, 0.24, eisen); fuss.position.y = 0.21; amboss.add(fuss);
       const kopf = box(0.52, 0.14, 0.22, eisen); kopf.position.y = 0.48; amboss.add(kopf);
       const werk = box(0.22, 0.05, 0.08, leuchten(0xff7a3c, 1.2)); werk.position.y = 0.58; amboss.add(werk);
-      const stiel = zyl(0.018, 0.018, 0.36, mat(0x7a5a3a)); stiel.position.y = -0.12; held.rHand.add(stiel);
-      const hammer = box(0.08, 0.08, 0.16, eisen); hammer.position.set(0, -0.3, 0); held.rHand.add(hammer);
-      g.userData.aufraeumen = () => held.rHand.remove(stiel, hammer);
-      held.zusatz = { y: 0, ry: 0, x: 0.12, z: -0.1, schlagen: true };
+      const stiel = zyl(0.018, 0.018, 0.36, mat(0x7a5a3a)); stiel.position.y = -0.12; S.held.rHand.add(stiel);
+      const hammer = box(0.08, 0.08, 0.16, eisen); hammer.position.set(0, -0.3, 0); S.held.rHand.add(hammer);
+      g.userData.aufraeumen = () => S.held.rHand.remove(stiel, hammer);
+      S.held.zusatz = { schlagen: true };
       return (t) => { werk.material.emissiveIntensity = 0.7 + 0.5 * Math.max(0, Math.sin(t * 4)); };
     },
-    buber(g) { // Ich und Du: zwei Menschen zugewandt, zwischen ihnen ein Bogen aus Licht
-      const p = nebenPuppe("sprechen", mat(0xd9cfbf)); p.wurzel.position.set(0.45, 0.28, 0.2); p.wurzel.rotation.y = -Math.PI / 2; g.add(p.wurzel);
-      held.zusatz = { y: 0, ry: Math.PI / 2, x: -0.45 };
-      const kurve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-0.3, 1.9, 0), new THREE.Vector3(0, 2.4, 0), new THREE.Vector3(0.3, 1.9, 0.2));
+    buber(g, S) { // Ich und Du: zwei Menschen zugewandt, zwischen ihnen ein Bogen aus Licht
+      const p = nebenPuppe("sprechen", mat(0xd9cfbf)); p.wurzel.position.set(1.0, 0.28, 0.1); p.wurzel.rotation.y = -Math.PI / 2; g.add(p.wurzel);
+      S.held.zusatz = { ry: 1.0 };
+      const kurve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(0.12, 1.9, 0.05), new THREE.Vector3(0.5, 2.45, 0.08), new THREE.Vector3(0.9, 1.9, 0.1));
       const bogen = new THREE.Mesh(new THREE.TubeGeometry(kurve, 30, 0.018, 8), leuchten(0xffc86b, 1.2)); g.add(bogen);
       return (t) => { bogen.material.emissiveIntensity = 0.8 + 0.6 * Math.sin(t * 2); };
     },
-    pico(g) { // Der Mensch steht in der Mitte einer Treppe und kann selbst wählen, ob er hinauf- oder hinabsteigt
+    pico(g, S) { // Der Mensch steht in der Mitte einer Treppe und kann selbst wählen, ob er hinauf- oder hinabsteigt
       const m = mat(STEIN);
       for (let i = 0; i < 9; i++) { const h = 0.18 * (i + 1); const s = box(1.3, h, 0.4, m); s.position.set(0, h / 2, 1.6 - i * 0.4); g.add(s); }
       const oben = kug(0.18, leuchten(0xffd27a, 1)); oben.position.set(0, 2.6, -2.2); g.add(oben);
-      held.zusatz = { y: 0.62, ry: 0.25, x: 0, z: 0, ohneSockel: true };
+      S.held.zusatz = { y: 0.62, ohneSockel: true };
       return (t) => { oben.position.y = 2.6 + 0.08 * Math.sin(t); };
     },
-    sartre(g) { // Erst existieren, dann sich selbst entwerfen: die Figur wird beim Gehen Schritt für Schritt fester
-      held.zusatz = { y: 0, ry: 0, x: 0, gehen: true };
-      gips.transparent = true;
-      g.userData.aufraeumen = () => { gips.transparent = false; gips.opacity = 1; gelenk.transparent = false; gelenk.opacity = 1; };
+    sartre(g, S) { // Erst existieren, dann sich selbst entwerfen: die Figur wird beim Gehen Schritt für Schritt fester
+      S.held.zusatz = { gehen: true };
+      S.gips.transparent = true;
+      g.userData.aufraeumen = () => { S.gips.transparent = false; S.gips.opacity = 1; S.gelenk.transparent = false; S.gelenk.opacity = 1; };
       const spuren = new THREE.Group(); g.add(spuren);
       for (let i = 0; i < 6; i++) { const s = box(0.09, 0.01, 0.2, mat(0x8a7a64)); s.position.set(i % 2 ? 0.1 : -0.1, 0.29, -1.1 + i * 0.22); spuren.add(s); }
-      return (t) => { const k = (t * 0.2) % 1; gips.opacity = 0.25 + 0.75 * glatt(k); gelenk.transparent = true; gelenk.opacity = gips.opacity; spuren.children.forEach((s, i) => { s.visible = i / 6 < k; }); };
+      return (t) => { const k = (t * 0.2) % 1; S.gips.opacity = 0.25 + 0.75 * glatt(k); S.gelenk.transparent = true; S.gelenk.opacity = S.gips.opacity; spuren.children.forEach((s, i) => { s.visible = i / 6 < k; }); };
     },
-    camus(g) { // Sisyphos: den Stein immer wieder hinaufrollen – und darin trotzdem glücklich sein
+    camus(g, S) { // Sisyphos: den Stein immer wieder hinaufrollen – und darin trotzdem glücklich sein
       const hang = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.1, 4.2), mat(0xb9a88e)); hang.rotation.x = 0.28; hang.position.set(0, 0.62, -0.2); hang.receiveShadow = true; g.add(hang);
       const stein = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55, 1), mat(0x8c8476, { flatShading: true })); stein.castShadow = true; g.add(stein);
-      held.zusatz = { y: 0, ry: Math.PI, x: 0, ohneSockel: true, hang: true, blick: 1.25 };
+      S.held.zusatz = { y: 0, ry: Math.PI, x: 0, ohneSockel: true, hang: true, blick: 1.25 };
       return (t) => {
         const k = (t * 0.12) % 1, z = 1.6 - k * 2.6;
         const y = 0.62 - Math.tan(0.28) * (z + 0.2) + 0.05;
-        heldWurzel.position.set(0, y - 0.02, z + 0.62); stein.position.set(0, y + 0.55, z - 0.05); stein.rotation.x = -t * 1.3;
+        S.heldWurzel.position.set(0, y - 0.02, z + 0.62); stein.position.set(0, y + 0.55, z - 0.05); stein.rotation.x = -t * 1.3;
       };
     },
-    plessner(g) { // Exzentrische Positionalität: der Mensch steht in sich und sieht sich zugleich von außen
+    plessner(g, S) { // Exzentrische Positionalität: der Mensch steht in sich und sieht sich zugleich von außen
       const blick = nebenPuppe("stehen", glas(0x9fb7e6, 0.3), 1.08); blick.wurzel.position.set(0.9, 0.9, -0.9); blick.wurzel.rotation.y = -0.75; g.add(blick.wurzel);
       setzeHaltung(blick.innen, { ...HALTUNG.stehen, y: 0.97, kopf: [0.45, 0, 0], rumpf: [0.12, 0, 0] });
       const kurve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(0.75, 2.35, -0.75), new THREE.Vector3(0.45, 2.3, -0.3), new THREE.Vector3(0.05, 1.95, 0));
       const strahl = new THREE.Mesh(new THREE.TubeGeometry(kurve, 20, 0.012, 6), leuchten(0x9fb7e6, 1)); g.add(strahl);
       return (t) => { blick.wurzel.position.y = 0.9 + 0.05 * Math.sin(t); };
     },
-    bieri(g) { // Kompatibilismus: an der Weggabelung überlegen – Gründe bestimmen den Willen, und gerade das ist Freiheit
+    bieri(g, S) { // Kompatibilismus: an der Weggabelung überlegen – Gründe bestimmen den Willen, und gerade das ist Freiheit
       const m = mat(0x7a5a3a);
       const pfosten = zyl(0.035, 0.035, 1.6, m); pfosten.position.set(0.75, 1.08, 0.75); g.add(pfosten);
       for (const [y, r] of [[1.7, 0.5], [1.45, -0.6]]) { const s = box(0.62, 0.15, 0.03, mat(0xe8dcc4)); s.position.set(0.75, y, 0.75); s.rotation.y = r; g.add(s); }
       const wegM = mat(0xcbbd9f);
       for (const r of [-0.55, 0.55]) { const w = box(0.45, 0.012, 2.6, wegM); w.position.set(Math.sin(r) * 1.4, 0.006, 1.2 + Math.cos(r) * 1.4); w.rotation.y = r; g.add(w); }
-      return (t) => { held.kopf.rotation.y = 0.45 * Math.sin(t * 0.7); };
+      return (t) => { S.held.kopf.rotation.y = 0.45 * Math.sin(t * 0.7); };
     },
-    christlich(g) { // Ebenbild Gottes: Licht von oben, jeder Mensch hat unverlierbare Würde
+    christlich(g, S) { // Ebenbild Gottes: Licht von oben, jeder Mensch hat unverlierbare Würde
       const kegel = new THREE.Mesh(new THREE.ConeGeometry(1.2, 5, 40, 1, true), glas(0xfff1c8, 0.16)); kegel.position.y = 2.6; g.add(kegel);
       const licht = new THREE.PointLight(0xfff1c8, 3, 6); licht.position.y = 4; g.add(licht);
       return (t) => { kegel.material.opacity = 0.13 + 0.04 * Math.sin(t * 1.2); };
     },
-    buddhistisch(g) { // Unter dem Baum in Ruhe: das Selbst ist kein fester Kern, Leiden entsteht aus Anhaften
+    buddhistisch(g, S) { // Unter dem Baum in Ruhe: das Selbst ist kein fester Kern, Leiden entsteht aus Anhaften
       const b = baum(3); b.position.set(0, 0.28, -1.3); g.add(b);
       const ring = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.012, 8, 64), leuchten(0xc08a2e, 0.8)); ring.rotation.x = Math.PI / 2; ring.position.y = 0.45; g.add(ring);
       return (t) => { const k = 1 + 0.04 * Math.sin(t * 0.9); ring.scale.set(k, k, k); };
     },
-    transhumanismus(g) { // Technik ersetzt Körperteile: leuchtende Prothesen, ein Datenring um den Kopf
+    transhumanismus(g, S) { // Technik ersetzt Körperteile: leuchtende Prothesen, ein Datenring um den Kopf
       const cyan = leuchten(0x3ad0e0, 0.9);
       const teile = [];
-      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.046, 0.2, 6, 12), cyan); arm.position.y = -0.14; held.lEll.add(arm); teile.push([held.lEll, arm]);
-      const bein = new THREE.Mesh(new THREE.CapsuleGeometry(0.056, 0.32, 6, 12), cyan); bein.position.y = -0.21; held.rKnie.add(bein); teile.push([held.rKnie, bein]);
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.012, 8, 48), cyan); ring.rotation.x = Math.PI / 2; ring.position.y = 0.12; held.kopf.add(ring); teile.push([held.kopf, ring]);
+      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.046, 0.2, 6, 12), cyan); arm.position.y = -0.14; S.held.lEll.add(arm); teile.push([S.held.lEll, arm]);
+      const bein = new THREE.Mesh(new THREE.CapsuleGeometry(0.056, 0.32, 6, 12), cyan); bein.position.y = -0.21; S.held.rKnie.add(bein); teile.push([S.held.rKnie, bein]);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.012, 8, 48), cyan); ring.rotation.x = Math.PI / 2; ring.position.y = 0.12; S.held.kopf.add(ring); teile.push([S.held.kopf, ring]);
       g.userData.aufraeumen = () => teile.forEach(([e, n]) => e.remove(n));
       return (t) => { ring.rotation.z = t; cyan.emissiveIntensity = 0.7 + 0.4 * Math.sin(t * 3); };
     },
-    rosa(g) { // Beschleunigung: die Figur geht auf einem Laufband, das immer schneller wird, um sie kreist eine Uhr
+    rosa(g, S) { // Beschleunigung: die Figur geht auf einem Laufband, das immer schneller wird, um sie kreist eine Uhr
       const band = box(0.9, 0.12, 2.0, mat(0x3a3a3f)); band.position.y = 0.34; g.add(band);
       const uhr = new THREE.Group(); uhr.position.set(0, 2.5, -0.9); g.add(uhr);
       const blatt = zyl(0.45, 0.45, 0.05, mat(0xf4efe6), 40); blatt.rotation.x = Math.PI / 2; uhr.add(blatt);
       const rand = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.03, 8, 40), mat(TINTE)); uhr.add(rand);
       const zeiger = box(0.03, 0.38, 0.02, mat(TINTE)); zeiger.geometry.translate(0, 0.17, 0); zeiger.position.z = 0.04; uhr.add(zeiger);
-      held.zusatz = { y: 0.12, ry: 0, x: 0, gehen: true, tempo: true };
+      S.held.zusatz = { y: 0.12, gehen: true, tempo: true };
       return (t) => { zeiger.rotation.z = -t * (1 + (t % 8)); };
     },
-    augustinus(g) { // Was ist Zeit? Vergangenheit als Erinnerung, Zukunft als Erwartung – erlebt nur in der Gegenwart
+    augustinus(g, S) { // Was ist Zeit? Vergangenheit als Erinnerung, Zukunft als Erwartung – erlebt nur in der Gegenwart
       const sand = new THREE.Group(); sand.position.set(1.0, 0.28, 0.5); sand.scale.setScalar(1.7); g.add(sand);
       const glasM = glas(0xcfe3f0, 0.35);
       for (const s of [1, -1]) { const k = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.45, 24, 1, true), glasM); k.position.y = 0.55 + s * 0.24; k.rotation.x = s > 0 ? Math.PI : 0; sand.add(k); }
@@ -467,18 +469,19 @@ export function baueBuehne(host, { onPick, etikett } = {}) {
     }
   };
 
-  /* ----- Landkarte: alle Menschenbilder als Figuren in einem Raum aus drei Achsen ----- */
+
+  /* ----- Landkarte: alle Menschenbilder als Symbole in einem Raum aus drei Achsen ----- */
   const karte = new THREE.Group(); karte.visible = false; scene.add(karte);
-  const kartenFiguren = new Map();
+  const marken = new Map();
   const kartePick = [];
   let kartenDaten = [];
   const schilder = [];
-  function schildSprite() {
-    const c = document.createElement("canvas"); c.width = 512; c.height = 96;
+  function leinwandSprite(b, h) {
+    const c = document.createElement("canvas"); c.width = b; c.height = h;
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
-    sp.renderOrder = 10; sp.userData.c = c; sp.userData.tex = tex;
-    karte.add(sp); schilder.push(sp); return sp;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+    sp.userData.c = c; sp.userData.tex = tex;
+    return sp;
   }
   function beschrifte(sp, text) {
     const c = sp.userData.c, x = c.getContext("2d");
@@ -489,12 +492,23 @@ export function baueBuehne(host, { onPick, etikett } = {}) {
     x.beginPath(); x.roundRect((512 - w) / 2, 12, w, 72, 36); x.fill(); x.stroke();
     x.fillStyle = "#23262e"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(text, 256, 50);
     sp.userData.tex.needsUpdate = true;
-    sp.scale.set(1.6, 0.3, 1);
+    sp.scale.set(1.9, 0.36, 1);
+  }
+  // Symbolmarke: farbige Scheibe der Dimension mit dem Symbol der Theorie
+  function zeichneMarke(sp, p, rolle) {
+    const c = sp.userData.c, x = c.getContext("2d"), f = "#" + FARBE[p.dim].toString(16).padStart(6, "0");
+    x.clearRect(0, 0, 160, 160);
+    if (rolle) { x.fillStyle = rolle === "A" ? "#23262e" : "#ffffff"; x.beginPath(); x.arc(80, 80, 78, 0, Math.PI * 2); x.fill(); }
+    x.fillStyle = f; x.beginPath(); x.arc(80, 80, rolle ? 66 : 70, 0, Math.PI * 2); x.fill();
+    x.fillStyle = "rgba(255,255,255,.92)"; x.beginPath(); x.arc(80, 80, rolle ? 54 : 58, 0, Math.PI * 2); x.fill();
+    x.font = "64px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+    x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(p.symbol || "•", 80, 86);
+    sp.userData.tex.needsUpdate = true;
   }
   let achsInfo = {};
   function baueKarte(liste, info = {}) {
     kartenDaten = liste; achsInfo = info;
-    for (let i = 0; i < 6; i++) schildSprite();
+    for (let i = 0; i < 6; i++) { const sp = leinwandSprite(512, 96); sp.material.depthTest = false; sp.renderOrder = 10; karte.add(sp); schilder.push(sp); }
     const rahmenM = new THREE.LineBasicMaterial({ color: 0x8a7d68 });
     const w = 1.6;
     const kanten = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w * 2, w * 2, w * 2)), rahmenM);
@@ -505,17 +519,15 @@ export function baueBuehne(host, { onPick, etikett } = {}) {
     }
     const platte = new THREE.Mesh(new THREE.BoxGeometry(w * 2, 0.06, w * 2), mat(STEIN)); platte.position.y = 0.07; platte.receiveShadow = true; karte.add(platte);
     for (const p of liste) {
-      const m = new THREE.MeshStandardMaterial({ color: FARBE[p.dim], roughness: 0.55, emissive: FARBE[p.dim], emissiveIntensity: 0 });
-      const f = puppe(m, m);
-      setzeHaltung(f, HALTUNG[p.haltung] || HALTUNG.stehen);
-      const klein = new THREE.Group(); klein.add(f.wurzel); klein.scale.setScalar(0.22);
-      f.wurzel.traverse((o) => { o.castShadow = false; });
-      const grp = new THREE.Group(); grp.add(klein);
-      const fuss = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.02, 20), m); grp.add(fuss);
+      const grp = new THREE.Group();
+      const sp = leinwandSprite(160, 160); sp.scale.set(0.42, 0.42, 1); sp.userData.id = p.id;
+      zeichneMarke(sp, p, null);
+      const schatten = new THREE.Mesh(new THREE.CircleGeometry(0.08, 20), new THREE.MeshBasicMaterial({ color: FARBE[p.dim], transparent: true, opacity: 0.5 }));
+      schatten.rotation.x = -Math.PI / 2;
       const lot = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 1, 6), new THREE.MeshBasicMaterial({ color: 0x8a7d68, transparent: true, opacity: 0.5 }));
-      grp.add(lot); grp.userData = { id: p.id, lot, m };
-      f.wurzel.traverse((o) => { if (o.isMesh) { o.userData.id = p.id; kartePick.push(o); } });
-      karte.add(grp); kartenFiguren.set(p.id, grp);
+      grp.add(sp, lot, schatten); grp.userData = { id: p.id, p, lot, sp, schatten, rolle: null };
+      kartePick.push(sp);
+      karte.add(grp); marken.set(p.id, grp);
     }
   }
   function ordneKarte(achsen, sofort) {
@@ -526,64 +538,96 @@ export function baueBuehne(host, { onPick, etikett } = {}) {
       beschrifte(schilder[i * 2], inf[0]); schilder[i * 2].position.set(...enden[i][0]);
       beschrifte(schilder[i * 2 + 1], inf[1]); schilder[i * 2 + 1].position.set(...enden[i][1]);
     });
+    // Gleiche Lage: Marken leicht auffächern, damit sie sich nicht verdecken
+    const belegt = new Map();
     for (const p of kartenDaten) {
-      const g = kartenFiguren.get(p.id);
-      const ziel = new THREE.Vector3(p.achsen[achsen[0]] * w * 0.95, 0.1 + (p.achsen[achsen[1]] + 2) * w * 0.95 + 0.04, -p.achsen[achsen[2]] * w * 0.95);
+      const g = marken.get(p.id);
+      const k = achsen.map((a) => p.achsen[a]).join(",");
+      const n = belegt.get(k) || 0; belegt.set(k, n + 1);
+      const ver = n ? [Math.cos(n * 2.1) * 0.16 * Math.ceil(n / 3), 0, Math.sin(n * 2.1) * 0.16 * Math.ceil(n / 3)] : [0, 0, 0];
+      const ziel = new THREE.Vector3(p.achsen[achsen[0]] * w * 0.95 + ver[0], 0.1 + (p.achsen[achsen[1]] + 2) * w * 0.95 + 0.2, -p.achsen[achsen[2]] * w * 0.95 + ver[2]);
       g.userData.ziel = ziel;
       if (sofort) g.position.copy(ziel);
     }
   }
 
-  /* ----- Zustand, Kamera, Bewegung ----- */
-  let aktiv = null, reqGruppe = null, tick = null, modus = "figur", pausiert = reduziert.matches;
-  let von = HALTUNG.stehen, nach = HALTUNG.stehen, tHaltung = 1;
+  /* ----- Zustand ----- */
+  const A = baueStation(), B = baueStation();
+  B.raum.visible = false;
+  let modus = "figur", pausiert = reduziert.matches, vergleich = false;
   let zoom = 1, winkel = 0.35, hoehe = 0;
   const kamZiel = new THREE.Vector3(0, 1.25, 0);
-  let kamAbstand = 7.6;
+  let kamAbstand = 6.6;
 
-  function stelleKamera(sofort) {
-    const r = kamAbstand / zoom;
+  function stelleKamera(S = A) {
+    const r = kamAbstand / zoom * (vergleich && modus === "figur" ? 1.12 : 1);
     const pol = 1.22 - hoehe;
-    const z = modus === "figur" ? held.zusatz || {} : {};
+    const z = modus === "figur" ? S.held.zusatz || {} : {};
     const w = winkel + (z.blick || 0);
     const ziel = kamZiel.clone(); ziel.y += (z.y || 0) * 0.55;
-    const pos = new THREE.Vector3(Math.sin(w) * Math.sin(pol) * r, Math.cos(pol) * r, Math.cos(w) * Math.sin(pol) * r).add(ziel);
-    camera.position.copy(pos);
+    camera.position.set(Math.sin(w) * Math.sin(pol) * r, Math.cos(pol) * r, Math.cos(w) * Math.sin(pol) * r).add(ziel);
+    camera.lookAt(ziel);
     controls.target.copy(ziel);
-    controls.update();
   }
+  // Drehen mit Maus oder Finger ändert den Blickwinkel; der Regler zeigt ihn an
+  controls.addEventListener("change", () => {
+    if (!controls._ziehe) return;
+    const z = (modus === "figur" ? A.held.zusatz : null) || {};
+    const off = camera.position.clone().sub(controls.target);
+    winkel = Math.atan2(off.x, off.z) - (z.blick || 0);
+    onWinkel?.(winkel);
+  });
+  controls.addEventListener("start", () => (controls._ziehe = true));
+  controls.addEventListener("end", () => (controls._ziehe = false));
 
-  function zeige(p) {
-    if (reqGruppe) { reqGruppe.userData.aufraeumen?.(); figurRaum.remove(reqGruppe); }
-    held.zusatz = null; tick = null;
+  function zeigeIn(S, p) {
+    if (S.req) { S.req.userData.aufraeumen?.(); S.raum.remove(S.req); }
+    const { held, gips, gelenk } = S;
+    held.zusatz = null; S.tick = null;
     held.wurzel.rotation.z = 0; held.kopf.rotation.y = 0;
     gips.transparent = false; gips.opacity = 1; gelenk.transparent = false; gelenk.opacity = 1;
-    reqGruppe = new THREE.Group(); figurRaum.add(reqGruppe);
-    if (p.haltung === "denker") { const h = zyl(0.2, 0.22, 0.42, mat(0x8a6a48), 24); h.position.set(0, 0.28 + 0.21, -0.08); reqGruppe.add(h); }
+    S.req = new THREE.Group(); S.raum.add(S.req);
+    if (p.haltung === "denker") { const h = zyl(0.2, 0.22, 0.42, mat(0x8a6a48), 24); h.position.set(0, 0.28 + 0.21, -0.08); S.req.add(h); }
     const f = REQ[p.id];
-    tick = f ? f(reqGruppe) || null : null;
+    S.tick = f ? f(S.req, S) || null : null;
     const z = held.zusatz || {};
-    heldWurzel.position.set(z.x || 0, 0.28 + (z.y || 0), z.z || 0);
-    heldWurzel.rotation.y = z.ry || 0;
-    sockel.visible = !z.ohneSockel;
-    for (const d in felder) { felder[d].opacity = d === p.dim ? 0.95 : 0.22; felder[d].emissiveIntensity = d === p.dim ? 0.35 : 0; felder[d].visible = !z.ohneSockel; }
-    von = mische(von, nach, glatt(Math.min(tHaltung, 1)));
-    nach = HALTUNG[p.haltung] || HALTUNG.stehen;
-    tHaltung = reduziert.matches ? 1 : 0;
-    aktiv = p;
+    S.heldWurzel.position.set(0, 0.28 + (z.y || 0), 0);
+    S.heldWurzel.rotation.y = 0;
+    S.zielDrehung = z.ry || 0;
+    S.sockel.visible = !z.ohneSockel;
+    for (const d in S.felder) { S.felder[d].opacity = d === p.dim ? 0.95 : 0.22; S.felder[d].emissiveIntensity = d === p.dim ? 0.35 : 0; S.felder[d].visible = !z.ohneSockel; }
+    // Jede Theorie beginnt im selben Ausgangspunkt: aufrecht, mittig, nach vorn
+    S.von = HALTUNG.stehen;
+    S.nach = HALTUNG[p.haltung] || HALTUNG.stehen;
+    S.tH = reduziert.matches ? 1 : 0;
+    S.bild = p;
+  }
+
+  function markiere() {
+    for (const [id, g] of marken) {
+      const rolle = A.bild?.id === id ? "A" : (vergleich && B.bild?.id === id ? "B" : null);
+      if (rolle !== g.userData.rolle) { g.userData.rolle = rolle; zeichneMarke(g.userData.sp, g.userData.p, rolle); }
+      const s = rolle ? 0.6 : 0.42; g.userData.sp.scale.set(s, s, 1);
+    }
+  }
+
+  function zeige(pA, pB = null) {
+    if (pA && pA !== A.bild) zeigeIn(A, pA);
+    vergleich = !!pB;
+    if (pB && pB !== B.bild) zeigeIn(B, pB);
+    if (!pB) B.bild = null;
+    markiere();
     stelleKamera();
-    for (const [id, g] of kartenFiguren) { const an = id === p.id; g.userData.m.emissiveIntensity = an ? 0.55 : 0; g.scale.setScalar(an ? 1.35 : 1); }
-    zeichne();
+    groesse();
   }
 
   function setzeModus(m, achsen) {
     modus = m;
-    figurRaum.visible = m === "figur";
     karte.visible = m === "karte";
-    if (m === "karte") { ordneKarte(achsen, reduziert.matches); kamZiel.set(0, 1.7, 0); kamAbstand = 9.4; hoehe = 0.22; }
-    else { kamZiel.set(0, 1.25, 0); kamAbstand = 7.6; hoehe = 0; }
+    if (m === "karte") { ordneKarte(achsen, reduziert.matches); kamZiel.set(0, 1.7, 0); kamAbstand = 7.4; hoehe = 0.2; }
+    else { kamZiel.set(0, 1.25, 0); kamAbstand = 6.6; hoehe = 0; }
     stelleKamera();
-    zeichne();
+    groesse();
   }
 
   /* ----- Antippen in der Landkarte ----- */
@@ -600,62 +644,102 @@ export function baueBuehne(host, { onPick, etikett } = {}) {
     if (hit) onPick?.(hit.object.userData.id);
   });
 
-  /* ----- Etikett: Name über dem Kopf (Figur) bzw. über der gewählten Kartenfigur ----- */
+  /* ----- Etiketten: Name über dem Kopf bzw. über der Marke ----- */
   const v = new THREE.Vector3();
-  function etikettSetzen() {
-    if (!etikett || !aktiv) return;
-    if (modus === "figur") held.kopfMesh.getWorldPosition(v), v.y += 0.42;
-    else { const g = kartenFiguren.get(aktiv.id); g.getWorldPosition(v); v.y += 0.62 * g.scale.y; }
+  function etikettSetzen(el, S, vp) {
+    if (!el) return;
+    const zeigen = S.bild && (S === A || vergleich);
+    el.hidden = !zeigen;
+    if (!zeigen) return;
+    if (modus === "figur") { S.held.kopfMesh.getWorldPosition(v); v.y += 0.42; }
+    else { const g = marken.get(S.bild.id); g.getWorldPosition(v); v.y += 0.3; }
     v.project(camera);
-    const r = renderer.domElement.getBoundingClientRect();
-    const x = (v.x + 1) / 2 * r.width, y = (1 - v.y) / 2 * r.height;
-    etikett.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
+    const halb = (el.offsetWidth || 120) / 2 + 8;
+    const x = Math.min(vp.x + vp.w - halb, Math.max(vp.x + halb, vp.x + (v.x + 1) / 2 * vp.w));
+    const y = Math.max((el.offsetHeight || 32) + 8, (1 - v.y) / 2 * vp.h);
+    el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
   }
 
   /* ----- Größe und Schleife ----- */
+  let B_, H_;
   function groesse() {
-    const w = host.clientWidth, h = host.clientHeight;
-    if (!w || !h) return;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.fov = w / h < 0.85 ? 40 : 32;
-    camera.updateProjectionMatrix();
+    B_ = host.clientWidth; H_ = host.clientHeight;
+    if (!B_ || !H_) return;
+    renderer.setSize(B_, H_, false);
     zeichne();
   }
+  function kameraFuer(b, h) {
+    camera.aspect = b / h;
+    camera.fov = b / h < 0.85 ? 42 : 32;
+    camera.updateProjectionMatrix();
+  }
   new ResizeObserver(groesse).observe(host);
+
+  function bewege(S, dt) {
+    if (!S.bild) return;
+    if (S.tH < 1) S.tH = Math.min(1, S.tH + dt * 1.4);
+    let h = mische(S.von, S.nach, glatt(S.tH));
+    S.heldWurzel.rotation.y = (S.zielDrehung || 0) * glatt(S.tH);
+    const z = S.held.zusatz || {};
+    if (z.gehen && !pausiert && S.tH >= 1) {
+      const tempo = z.tempo ? 4 + 2.5 * ((t % 8) / 8) : 4;
+      const s = Math.sin(t * tempo);
+      h = { ...h, lHue: [s * 0.45, 0, 0.03], rHue: [-s * 0.45, 0, -0.03], lKnie: [Math.max(0, -s) * 0.7, 0, 0], rKnie: [Math.max(0, s) * 0.7, 0, 0],
+        lSch: [-s * 0.4, 0, 0.12], rSch: [s * 0.4, 0, -0.12], y: 0.97 + 0.02 * Math.abs(Math.cos(t * tempo)) };
+    }
+    if (z.schlagen && S.tH >= 1) {
+      const s = pausiert ? 0.5 : (Math.sin(t * 4) + 1) / 2;
+      h = { ...h, rumpf: [0.25, 0, 0], rSch: [-0.6 - 1.6 * s, 0, -0.15], rEll: [-0.5 - 0.4 * s, 0, 0], lSch: [-0.7, 0, 0.2], lEll: [-0.8, 0, 0] };
+    }
+    setzeHaltung(S.held, h);
+    if (S.tick && S.tH >= 1) S.tick(t);
+  }
 
   const uhr = new THREE.Clock();
   let t = 0, laeuft = false;
   function bild() {
     const dt = Math.min(uhr.getDelta(), 0.05);
     if (!pausiert) t += dt;
-    if (tHaltung < 1) tHaltung = Math.min(1, tHaltung + dt * 1.6);
-    let h = mische(von, nach, glatt(tHaltung));
-    const z = held.zusatz || {};
-    if (z.gehen && !pausiert && tHaltung >= 1) {
-      const tempo = z.tempo ? 4 + 2.5 * ((t % 8) / 8) : 4;
-      const s = Math.sin(t * tempo);
-      h = { ...h, lHue: [s * 0.45, 0, 0.03], rHue: [-s * 0.45, 0, -0.03], lKnie: [Math.max(0, -s) * 0.7, 0, 0], rKnie: [Math.max(0, s) * 0.7, 0, 0],
-        lSch: [-s * 0.4, 0, 0.12], rSch: [s * 0.4, 0, -0.12], y: 0.97 + 0.02 * Math.abs(Math.cos(t * tempo)) };
-    }
-    if (z.schlagen && tHaltung >= 1) {
-      const s = pausiert ? 0.5 : (Math.sin(t * 4) + 1) / 2;
-      h = { ...h, rumpf: [0.25, 0, 0], rSch: [-0.6 - 1.6 * s, 0, -0.15], rEll: [-0.5 - 0.4 * s, 0, 0], lSch: [-0.7, 0, 0.2], lEll: [-0.8, 0, 0] };
-    }
-    setzeHaltung(held, h);
-    if (tick && modus === "figur") tick(t);
+    bewege(A, dt);
+    if (vergleich) bewege(B, dt);
     if (modus === "karte") {
-      for (const g of kartenFiguren.values()) {
+      for (const g of marken.values()) {
         const ziel = g.userData.ziel; if (!ziel) continue;
         g.position.lerp(ziel, reduziert.matches ? 1 : 0.08);
-        g.userData.lot.scale.y = Math.max(0.001, g.position.y - 0.1);
-        g.userData.lot.position.y = -(g.position.y - 0.1) / 2;
+        const hoch = Math.max(0.001, g.position.y - 0.1);
+        g.userData.lot.scale.y = hoch; g.userData.lot.position.y = -hoch / 2;
+        g.userData.schatten.position.y = -hoch + 0.01;
       }
     }
     controls.update();
-    figurRaum.updateMatrixWorld(true);
-    renderer.render(scene, camera);
-    etikettSetzen();
+    if (!B_) return;
+    if (modus === "karte") {
+      A.raum.visible = B.raum.visible = false;
+      kameraFuer(B_, H_);
+      renderer.setScissorTest(false); renderer.setViewport(0, 0, B_, H_);
+      renderer.render(scene, camera);
+      etikettSetzen(etikett, A, { x: 0, w: B_, h: H_ });
+      etikettSetzen(etikettB, B, { x: 0, w: B_, h: H_ });
+    } else if (vergleich) {
+      renderer.setScissorTest(true);
+      const halb = Math.floor(B_ / 2);
+      [[A, 0], [B, halb]].forEach(([S, x0], i) => {
+        A.raum.visible = S === A; B.raum.visible = S === B;
+        stelleKamera(S); kameraFuer(halb, H_);
+        renderer.setViewport(x0, 0, halb, H_); renderer.setScissor(x0, 0, halb, H_);
+        renderer.render(scene, camera);
+        etikettSetzen(i ? etikettB : etikett, S, { x: x0, w: halb, h: H_ });
+      });
+      renderer.setScissorTest(false);
+      stelleKamera(A);
+    } else {
+      A.raum.visible = true; B.raum.visible = false;
+      kameraFuer(B_, H_);
+      renderer.setViewport(0, 0, B_, H_);
+      renderer.render(scene, camera);
+      etikettSetzen(etikett, A, { x: 0, w: B_, h: H_ });
+      if (etikettB) etikettB.hidden = true;
+    }
   }
   function schleife() { bild(); requestAnimationFrame(schleife); }
   function zeichne() { if (!laeuft) { laeuft = true; uhr.getDelta(); schleife(); } }

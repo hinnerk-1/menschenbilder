@@ -7,8 +7,11 @@
 - 27 Menschenbilder in sechs Dimensionen, je mit eigener Haltung und Requisite der Gliederpuppe (three.js), Etikett, These, Alltagsszene, Begriffen, Zitat, Folgen, Kritik, Achsenwerten.
 - Landkarte: alle Positionen als kleine Figuren in einem Raum aus drei wählbaren Achsen, antippbar.
 - Abschnitt „Was ist ein Menschenbild?“ mit Brille (eine Situation, sechs Sichtweisen).
-- Übung mit 14 Aussagen.
 - Geprüft: headless Chrome 1280 × 800, 1180 × 820, 820 × 1180, 390 × 844, ohne Konsolenfehler, ohne waagerechte Überbreite.
+
+## Umbau nach Rückmeldung (12.12.2026, Branch claude/umbau)
+
+Gleicher Ausgangspunkt der Figuren, Vergleich A/B mit geteilter Bühne und doppelten Achsenmarken, Landkarte mit Symbolen, Auswahl über und unter dem Modell, Definition als Dialog hinter dem Titel, Hintergrund mit Verlauf und langsam animiertem Vitruv-Menschen, Brille mit Fall im Fokus und zwei Gläsern. Übung und Abiturhinweise entfernt.
 
 ## Offen
 

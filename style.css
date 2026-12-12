@@ -1,13 +1,14 @@
 /* Menschenbilder – Abgusssaal: warmer Gips, Tinte, gezieltes Farblicht je Dimension */
 :root {
-  --grund: #efe8dc; --grund2: #e3d8c6; --papier: #fbf8f2; --tinte: #23262e; --leise: #5d5a54;
-  --linie: #d8ccb8; --linie2: #c7b89f; --dim: #6f8136; --ok: #3d7a3a; --nein: #a23b31;
+  --papier: #fbf8f2; --tinte: #23262e; --leise: #5d5a54;
+  --linie: #d8ccb8; --linie2: #c7b89f; --dim: #6f8136;
   --serif: "Instrument Serif", Georgia, serif; --sans: "Instrument Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
   --r: 16px; --schatten: 0 1px 0 rgba(255,255,255,.7) inset, 0 12px 32px -18px rgba(60,45,25,.45);
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; touch-action: manipulation; }
-body { margin: 0; font: 400 1rem/1.55 var(--sans); color: var(--tinte); background: linear-gradient(180deg, #f5f0e7 0, var(--grund) 520px, var(--grund2) 100%); min-height: 100vh; }
+body { margin: 0; font: 400 1rem/1.55 var(--sans); color: var(--tinte); min-height: 100vh;
+  background: linear-gradient(165deg, #f7f1e6 0%, #efe6d8 35%, #e9e2ea 70%, #e4dccd 100%) fixed; }
 p, li, dd { hyphens: auto; -webkit-hyphens: auto; text-wrap: pretty; }
 h1, h2, h3 { text-wrap: balance; }
 button, select, input { font: inherit; color: inherit; touch-action: manipulation; }
@@ -16,207 +17,263 @@ button { cursor: pointer; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .wrap { width: min(1240px, 100% - 48px); margin-inline: auto; }
 .kicker { margin: 0; font: 600 .75rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--leise); }
-.abi { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 999px; background: var(--tinte); color: #fff; font: 600 .6875rem/1.7 var(--mono); letter-spacing: .04em; text-transform: none; vertical-align: 1px; }
+[hidden] { display: none !important; }
+
+/* ---------- Hintergrund: sanfter Verlauf, langsam atmender „vitruvianischer“ Mensch, schwebende Fragezeichen ---------- */
+.hintergrund { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; color: #b9a98c; }
+.vitruv { position: absolute; width: min(70vw, 760px); right: -12vw; top: 8vh; opacity: .22; animation: drehen 120s linear infinite; }
+.vitruv .arme2 { opacity: 0; animation: arme 9s ease-in-out infinite; }
+.vitruv .arme1 { animation: arme 9s ease-in-out infinite reverse; }
+.frage { position: absolute; font: italic 400 9rem/1 var(--serif); color: #c9b8d8; opacity: .28; animation: schweben 26s ease-in-out infinite; }
+.f1 { left: 4vw; top: 52vh; } .f2 { left: 46vw; top: 120vh; font-size: 6rem; animation-delay: -9s; } .f3 { left: 18vw; top: 210vh; font-size: 11rem; animation-delay: -17s; }
+@keyframes drehen { to { transform: rotate(360deg); } }
+@keyframes arme { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes schweben { 0%, 100% { transform: translate(0, 0) rotate(-6deg); } 50% { transform: translate(24px, -40px) rotate(6deg); } }
 
 /* ---------- Kopf ---------- */
-.kopf { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 16px 0 16px; }
-.kopf h1 { margin: 4px 0 0; font: 400 3.25rem/1 var(--serif); letter-spacing: -.01em; }
-.kopf h1 em { color: var(--dim); transition: color .4s; }
+.kopf { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 16px 0 12px; }
+.kopf h1 { margin: 0; font: 400 3rem/1 var(--serif); letter-spacing: -.01em; }
+.titel-knopf { display: inline-flex; align-items: flex-start; gap: 8px; padding: 0; border: 0; background: none; font: inherit; text-align: left; }
+.titel-knopf em { color: var(--dim); transition: color .4s; }
+.fragezeichen { display: grid; place-items: center; width: 28px; height: 28px; margin-top: 4px; border-radius: 50%; border: 1.5px solid var(--tinte); font: 600 1rem/1 var(--sans); }
+.titel-knopf:hover .fragezeichen { background: var(--tinte); color: #fff; }
 .lead { margin: 0; max-width: 30em; color: var(--leise); text-align: right; }
 
-/* ---------- Held: Bühne + Tafel ---------- */
-.held { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 24px; height: min(780px, calc(100svh - 120px)); min-height: 600px; }
-.buehne { min-width: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 12px; min-height: 0; }
-.modell { position: relative; border-radius: 24px; overflow: hidden; min-height: 0;
-  background: radial-gradient(120% 90% at 40% 20%, #fbf6ec 0, #ece2d1 55%, #dccfb9 100%); box-shadow: var(--schatten), inset 0 0 0 1px rgba(120,100,70,.12); }
-.modell canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
-.modell canvas:active { cursor: grabbing; }
-.etikett { position: absolute; left: 0; top: 0; margin: 0; padding: 4px 12px; border-radius: 999px; background: var(--papier); border: 2px solid var(--dim);
-  font: 600 .875rem/1.5 var(--sans); white-space: nowrap; pointer-events: none; box-shadow: 0 6px 16px -8px rgba(0,0,0,.35); }
-.kein3d { position: absolute; inset: auto 16px 16px; margin: 0; padding: 12px 16px; border-radius: 12px; background: var(--papier); }
-
-.leiste { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.leiste-figur, .leiste-karte { flex: 1; display: flex; gap: 8px; min-width: 0; }
-.leiste-figur[hidden], .leiste-karte[hidden] { display: none; }
-.regler { flex: 1; display: flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 999px; background: var(--papier); border: 1px solid var(--linie); }
-.regler input { width: 100%; accent-color: var(--tinte); }
-.achswahl { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; height: 44px; padding: 0 4px 0 12px; border-radius: 12px; background: var(--papier); border: 1px solid var(--linie); }
-.achswahl span { font: 600 1rem var(--mono); color: var(--leise); }
-.achswahl select { flex: 1; width: 100%; min-width: 0; height: 40px; border: 0; background: transparent; font-size: .8125rem; text-overflow: ellipsis; }
-.knoepfe { display: flex; gap: 8px; }
-.rund { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--linie); background: var(--papier); padding: 0; }
-.rund svg { width: 16px; height: 16px; fill: var(--tinte); }
-#pause .i-play, #pause[aria-pressed="true"] .i-pause { display: none; }
-#pause[aria-pressed="true"] .i-play { display: inline; }
-
-.seg { display: inline-flex; padding: 4px; gap: 4px; border-radius: 999px; background: rgba(255,255,255,.55); border: 1px solid var(--linie); }
-.seg button { height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; font-weight: 600; font-size: .9375rem; white-space: nowrap; }
-.seg button[aria-pressed="true"] { background: var(--tinte); color: #fff; }
-
-.tafel { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow: auto; padding: 16px; border-radius: 24px; background: rgba(251,248,242,.75); border: 1px solid var(--linie); box-shadow: var(--schatten); }
-.dims { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.dims button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 8px 4px 10px; border-radius: 12px; border: 1px solid var(--linie); background: var(--papier); text-align: left; font: 600 .8125rem/1.2 var(--sans); }
+/* ---------- Held: Auswahl oben, Modell, Auswahl unten, Info ---------- */
+.held { display: flex; flex-direction: column; gap: 12px; }
+.oben, .unten { display: flex; align-items: center; gap: 12px; }
+.dims { flex: 1; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.dims button { display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 8px; border-radius: 12px; border: 1px solid var(--linie); background: rgba(251,248,242,.85); font: 600 .875rem/1.15 var(--sans); }
 .dims i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--d); }
 .dims button[aria-pressed="true"] { background: var(--d); border-color: var(--d); color: #fff; }
 .dims button[aria-pressed="true"] i { background: #fff; }
-.dim-menue { display: none; }
+.dim-menue { display: none; flex: 1; }
 .dim-menue select { width: 100%; height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--linie); background: var(--papier); font-weight: 600; }
-.dim-frage { margin: 4px 0 0; font: italic 400 1.375rem/1.2 var(--serif); color: var(--dim); }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chips button { height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--linie2); background: var(--papier); font-weight: 600; font-size: .9375rem; }
-.chips button[aria-pressed="true"] { border-color: var(--dim); box-shadow: inset 0 0 0 2px var(--dim); color: var(--dim); }
-.chips .abi { margin-left: 6px; font-size: .625rem; }
+.seg { display: inline-flex; flex: none; padding: 4px; gap: 4px; border-radius: 999px; background: rgba(255,255,255,.6); border: 1px solid var(--linie); }
+.seg button { height: 34px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; font-weight: 600; font-size: .9375rem; white-space: nowrap; }
+.seg button[aria-pressed="true"] { background: var(--tinte); color: #fff; }
 
-.karte { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--linie); }
-.karte h2 { margin: 0; font: 400 1.875rem/1.05 var(--serif); }
+.modell { position: relative; height: clamp(340px, calc(100svh - 440px), 640px); border-radius: 24px; overflow: hidden;
+  background: #e7ddcc; box-shadow: var(--schatten), inset 0 0 0 1px rgba(120,100,70,.12); }
+.modell canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+.modell canvas:active { cursor: grabbing; }
+.etikett { position: absolute; left: 0; top: 0; margin: 0; padding: 4px 12px; border-radius: 999px; background: var(--papier); border: 2px solid var(--d, var(--dim));
+  font: 600 .875rem/1.5 var(--sans); white-space: nowrap; pointer-events: none; box-shadow: 0 6px 16px -8px rgba(0,0,0,.35); }
+.kein3d { position: absolute; inset: auto 16px 16px; margin: 0; padding: 12px 16px; border-radius: 12px; background: var(--papier); }
+.ohne3d .modell { height: auto; min-height: 96px; }
+
+.chips { flex: 1; display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.chips button { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px 0 8px; border-radius: 999px; border: 1px solid var(--linie2); background: rgba(251,248,242,.9); font-weight: 600; font-size: .9375rem; }
+.chips .sym { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2px var(--dim); font-size: 1rem; }
+.chips button[data-rolle="A"] { border-color: var(--tinte); box-shadow: inset 0 0 0 2px var(--tinte); }
+.chips button[data-rolle="B"] { border-color: var(--tinte); box-shadow: inset 0 0 0 2px var(--tinte); border-style: dashed; }
+.chips .rolle { display: grid; place-items: center; width: 22px; height: 22px; margin-right: -8px; border-radius: 50%; font: 600 .75rem/1 var(--mono); }
+.chips [data-rolle="A"] .rolle { background: var(--tinte); color: #fff; }
+.chips [data-rolle="B"] .rolle { background: #fff; color: var(--tinte); box-shadow: inset 0 0 0 2px var(--tinte); }
+.steuerung { display: flex; align-items: center; gap: 8px; flex: none; }
+.vergleich-knopf { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px 0 8px; border-radius: 999px; border: 1px solid var(--linie2); background: var(--papier); font-weight: 600; }
+.vergleich-knopf span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font: 600 .75rem/1 var(--mono); }
+.vk-a { background: var(--tinte); color: #fff; }
+.vk-b { margin-left: -12px; background: #fff; box-shadow: inset 0 0 0 2px var(--tinte); }
+.vergleich-knopf[aria-pressed="true"] { background: var(--tinte); color: #fff; border-color: var(--tinte); }
+.vergleich-knopf[aria-pressed="true"] .vk-a { background: #fff; color: var(--tinte); }
+.vergleich-knopf[aria-pressed="true"] .vk-b { background: var(--tinte); color: #fff; box-shadow: inset 0 0 0 2px #fff; }
+.regler { display: flex; align-items: center; width: 180px; height: 44px; padding: 0 16px; border-radius: 999px; background: var(--papier); border: 1px solid var(--linie); }
+.regler input { width: 100%; accent-color: var(--tinte); }
+.leiste-karte { display: flex; gap: 8px; }
+.achswahl { display: flex; align-items: center; gap: 4px; width: 148px; height: 44px; padding: 0 4px 0 12px; border-radius: 12px; background: var(--papier); border: 1px solid var(--linie); }
+.achswahl span { font: 600 1rem var(--mono); color: var(--leise); }
+.achswahl select { flex: 1; width: 100%; min-width: 0; height: 40px; border: 0; background: transparent; font-size: .8125rem; }
+.rund { width: 44px; height: 44px; display: grid; place-items: center; flex: none; border-radius: 50%; border: 1px solid var(--linie); background: var(--papier); padding: 0; }
+.rund svg { width: 16px; height: 16px; fill: var(--tinte); }
+#pause .i-play, #pause[aria-pressed="true"] .i-pause { display: none; }
+#pause[aria-pressed="true"] .i-play { display: inline; }
+.vergleich-hinweis { margin: -4px 0 0; padding: 8px 16px; border-radius: 12px; background: var(--tinte); color: #fff; font-size: .9375rem; }
+
+/* Info: These · Bild · Einordnung */
+.info { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1.1fr); gap: 16px; align-items: start; }
+.info.ist-vergleich { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); }
+.info-spalte { display: grid; gap: 12px; }
+.info-spalte.leer { align-self: stretch; place-items: center; padding: 24px; border-radius: var(--r); border: 2px dashed var(--linie2); color: var(--leise); text-align: center; }
+.info-text { padding: 16px 20px; border-radius: var(--r); background: rgba(251,248,242,.9); border: 1px solid var(--linie); border-top: 4px solid var(--d); }
+.info-text h2 { margin: 4px 0 8px; font: 400 1.75rem/1.08 var(--serif); }
 .these { margin: 0; font-size: .9375rem; }
-.szene { margin: 4px 0 0; border-radius: var(--r); overflow: hidden; background: var(--papier); border: 1px solid var(--linie); }
+.szene { margin: 0; border-radius: var(--r); overflow: hidden; background: var(--papier); border: 1px solid var(--linie); }
 .szene-bild svg { display: block; width: 100%; height: auto; }
-.szene { display: grid; grid-template-columns: 52% 1fr; align-items: center; }
-.szene figcaption { padding: 8px 12px; font-size: .8125rem; line-height: 1.4; color: var(--leise); }
+.szene figcaption { padding: 8px 12px 12px; font-size: .875rem; line-height: 1.4; color: var(--leise); }
 .szene figcaption strong { color: var(--tinte); }
+.ist-vergleich .these { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.ist-vergleich .szene { display: grid; grid-template-columns: 48% 1fr; align-items: center; }
+.ist-vergleich .szene figcaption { padding: 8px 12px; font-size: .8125rem; }
+.rolle-marke { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%; font: 600 .6875rem/1 var(--mono); vertical-align: -4px; letter-spacing: 0; }
+.rolle-A { background: var(--tinte); color: #fff; }
+.rolle-B { background: #fff; color: var(--tinte); box-shadow: inset 0 0 0 2px var(--tinte); }
+
+.einordnung { display: grid; gap: 8px; padding: 16px 20px; border-radius: var(--r); background: rgba(251,248,242,.9); border: 1px solid var(--linie); }
+.einordnung .kicker { margin-bottom: 4px; }
+.achse { display: grid; grid-template-columns: 96px minmax(0, 1fr) 96px; gap: 8px; align-items: center; font-size: .75rem; line-height: 1.2; color: var(--leise); hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
+.a-min { text-align: right; }
+.a-bahn { position: relative; height: 24px; }
+.a-bahn::before { content: ""; position: absolute; left: 0; right: 0; top: 11px; height: 2px; background: var(--linie2); }
+.a-bahn i { position: absolute; top: 8px; width: 2px; height: 8px; margin-left: -1px; background: var(--linie2); }
+.pin { position: absolute; top: 2px; display: grid; place-items: center; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: var(--dim); border: 2px solid var(--papier); font: 600 .625rem/1 var(--mono); color: #fff; transition: left .5s cubic-bezier(.3,.7,.2,1); box-shadow: 0 2px 6px -2px rgba(0,0,0,.4); }
+.ist-vergleich .pin-A { background: var(--tinte); }
+.pin-B { background: #fff; color: var(--tinte); border: 2px solid var(--tinte); top: 2px; }
+.hinweis { margin: 4px 0 0; font-size: .75rem; color: var(--leise); }
 
 /* ---------- Abschnitte ---------- */
-.abschnitt { margin-top: 48px; }
+.abschnitt { margin-top: 56px; }
 .abschnitt-kopf { margin-bottom: 16px; }
 .abschnitt-kopf h2 { margin: 4px 0 0; font: 400 2.25rem/1.1 var(--serif); }
 h3 { margin: 0 0 8px; font: 700 1rem/1.3 var(--sans); }
 
-.genauer { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
-.g-block { padding: 24px; border-radius: var(--r); background: var(--papier); border: 1px solid var(--linie); }
-.g-begriffe { grid-column: span 7; grid-row: span 2; } .g-zitat { grid-column: span 5; }
-.g-folgt { grid-column: span 5; } .g-kritik { grid-column: 1 / -1; }
-.g-achsen { grid-column: 1 / -1; }
-.g-folgt { border-left: 4px solid var(--dim); }
-dl { margin: 0; display: grid; gap: 8px; }
-dt { font-weight: 700; color: var(--dim); }
-dd { margin: 0 0 8px; }
-blockquote { margin: 0; font: italic 400 1.625rem/1.25 var(--serif); }
-.quelle { margin: 8px 0 0; font: 500 .8125rem/1.4 var(--mono); color: var(--leise); }
-.g-block p { margin: 0; }
-.achsen { display: grid; gap: 8px; }
-.achse { display: grid; grid-template-columns: 136px 148px minmax(0, 1fr) 148px; gap: 12px; align-items: center; font-size: .875rem; }
-.a-name { font-weight: 700; }
-.a-min { text-align: right; color: var(--leise); }
-.a-max { color: var(--leise); }
-.a-bahn { position: relative; height: 12px; border-radius: 999px; background: var(--grund2); }
-.a-bahn::after { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--linie2); }
-.a-bahn i { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: var(--dim); opacity: .45; }
-.a-bahn b { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--dim); border: 2px solid var(--papier); }
-.hinweis { margin-top: 12px !important; font-size: .8125rem; color: var(--leise); }
+/* Steckbrief: Zeilen mit Bezeichnung links, je Theorie eine Spalte */
+.steckbrief { display: grid; border-radius: 24px; overflow: hidden; background: rgba(251,248,242,.92); border: 1px solid var(--linie); }
+.sb-zeile { display: grid; grid-template-columns: 200px minmax(0, 1fr); border-top: 1px solid var(--linie); }
+.sb-zeile:first-child { border-top: 0; }
+.zwei .sb-zeile { grid-template-columns: 200px minmax(0, 1fr) minmax(0, 1fr); }
+.sb-name { margin: 0; padding: 20px 24px; font: 400 1.375rem/1.15 var(--serif); background: rgba(227,216,198,.35); }
+.sb-zelle { position: relative; padding: 20px 24px; border-left: 1px solid var(--linie); }
+.zwei .sb-zelle { padding-top: 20px; }
+.sb-zelle .rolle-marke { position: absolute; top: 20px; left: 24px; }
+.zwei .sb-zelle > :nth-child(2) { margin-top: 28px !important; }
+.sb-zelle p { margin: 0; }
+.sb-zelle dl { margin: 0; display: grid; gap: 4px; }
+.sb-zelle dt { font-weight: 700; color: var(--d); }
+.sb-zelle dd { margin: 0 0 8px; }
+.sb-zelle blockquote { margin: 0; font: italic 400 1.5rem/1.25 var(--serif); }
+.quelle { margin: 8px 0 0 !important; font: 500 .8125rem/1.4 var(--mono); color: var(--leise); }
 
-/* Was ist ein Menschenbild? */
-.begriff { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
-.b-def { grid-column: span 7; padding: 24px; border-radius: var(--r); background: var(--tinte); color: #f5efe4; }
-.b-def .gross { margin: 0 0 12px; font: 400 1.75rem/1.2 var(--serif); }
-.b-def .gross em { color: #f0c27a; }
-.b-def p { margin: 0; }
-.b-paar { grid-column: span 5; display: grid; gap: 16px; }
-.b-karte { padding: 16px 24px; border-radius: var(--r); background: var(--papier); border: 1px solid var(--linie); }
-.b-karte h3 { margin: 4px 0; }
-.b-karte p { margin: 0; }
-.beispiel { margin-top: 8px !important; font: italic 400 1.125rem/1.3 var(--serif); }
-.b-achtung { grid-column: 1 / -1; margin: 0; padding: 16px 24px; border-radius: var(--r); background: #f6e6cf; border: 1px solid #e3c79c; }
-.b-fragen { grid-column: span 6; padding: 24px; border-radius: var(--r); background: var(--papier); border: 1px solid var(--linie); }
-.b-fragen ol { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 8px; }
-.b-fragen li { display: flex; align-items: center; gap: 12px; font: 400 1.25rem/1.2 var(--serif); }
-.b-fragen li span { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--linie2); font: 600 .875rem var(--mono); }
-.b-fragen li.haupt { font-size: 1.625rem; }
-.b-fragen li.haupt span { background: var(--tinte); color: #fff; border-color: var(--tinte); }
-.b-fragen > p:last-child { margin: 0; }
-.b-funktionen { grid-column: span 6; padding: 24px; border-radius: var(--r); background: var(--papier); border: 1px solid var(--linie); }
-.b-funktionen ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
-.b-differenz { grid-column: 1 / -1; padding: 24px; border-radius: var(--r); background: var(--papier); border: 1px solid var(--linie); }
-.b-differenz > p { margin: 0 0 12px; }
-.drei { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.drei div { display: grid; gap: 4px; padding: 12px 16px; border-radius: 12px; background: var(--grund); }
-.drei strong { font: 400 1.375rem/1.1 var(--serif); }
-.drei span { font-size: .875rem; color: var(--leise); }
+/* Brille */
+.fall { display: grid; gap: 12px; }
+.fall-satz { margin: 0; font: 400 1.75rem/1.2 var(--serif); }
+.fall-bild { border-radius: 24px; overflow: hidden; box-shadow: var(--schatten); }
+.fall-bild svg { display: block; width: 100%; height: auto; }
+.brillen-wahl { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 24px 0 8px; }
+.brillen-wahl button { display: grid; justify-items: center; gap: 4px; padding: 4px 8px; border: 0; background: none; font-weight: 600; font-size: .875rem; min-width: 88px; }
+.linse { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: rgba(255,255,255,.85); border: 3px solid var(--linie2); font-size: 1.75rem; transition: transform .25s, border-color .25s, background .25s; }
+.brillen-wahl button[aria-pressed="true"] .linse { border-color: var(--tinte); background: color-mix(in srgb, var(--d) 22%, #fff); transform: scale(1.08); }
+.brille { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 64px; color: var(--tinte); }
+.brille::before { content: ""; position: absolute; left: 50%; top: 40px; width: 80px; height: 40px; margin-left: -40px; border: 8px solid var(--tinte); border-bottom: 0; border-radius: 48px 48px 0 0; }
+#brille { --b: var(--dim); }
+.fall-bild { position: relative; border: 6px solid var(--b); transition: border-color .35s; }
+.fall-bild::after { content: ""; position: absolute; inset: 0; background: var(--b); opacity: .13; mix-blend-mode: multiply; transition: background .35s; pointer-events: none; }
+.gestell { display: none; }
+.glas { min-height: 220px; padding: 32px 40px; border-radius: 56px 56px 96px 96px; border: 8px solid var(--tinte); background: color-mix(in srgb, var(--b) 22%, #fffaf1); box-shadow: inset 0 0 0 6px rgba(255,255,255,.55), 0 18px 32px -22px rgba(0,0,0,.4); display: grid; align-content: center; gap: 8px; text-align: center; transition: background .35s; }
+.glas p { margin: 0; }
+.glas-titel { font: 400 1.5rem/1.15 var(--serif); }
+.glas-gross { font: 400 1.5rem/1.25 var(--serif); }
 
-.brille { --bd: var(--dim); margin-top: 16px; padding: 24px; border-radius: 24px; background: var(--papier); border: 1px solid var(--linie); box-shadow: var(--schatten); display: grid; gap: 16px; }
-.brille-kopf h3 { margin: 4px 0; font: 400 1.75rem/1.1 var(--serif); }
-.situation { margin: 0; font-size: 1.125rem; font-weight: 600; }
-.brille-wahl { flex-wrap: wrap; border-radius: 24px; }
-.brille-sicht { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.brille-sicht > div { padding: 16px 24px; border-radius: var(--r); border-left: 4px solid var(--bd); background: var(--grund); }
-.brille-sicht p { margin: 4px 0 0; }
-.pruefen { margin-top: 16px; padding: 24px; border-radius: var(--r); background: var(--papier); border: 1px solid var(--linie); }
-.pruefen ol { margin: 0; padding-left: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 32px; }
-
-/* Übung */
-.uebung { display: grid; gap: 16px; padding: 24px; border-radius: 24px; background: var(--papier); border: 1px solid var(--linie); box-shadow: var(--schatten); }
-.u-kopf { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.punkte { margin: 0; font: 600 1rem var(--mono); }
-.u-satz { margin: 0; font: 400 1.875rem/1.2 var(--serif); }
-.u-optionen { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.u-optionen button { display: grid; gap: 2px; min-height: 64px; padding: 8px 16px; border-radius: 12px; border: 1px solid var(--linie2); background: #fff; text-align: left; font-weight: 600; }
-.u-optionen small { font-weight: 400; color: var(--leise); }
-.u-optionen button.ok { border-color: var(--ok); box-shadow: inset 0 0 0 2px var(--ok); }
-.u-optionen button.nein { opacity: .55; text-decoration: line-through; }
-.u-optionen button:disabled { cursor: default; }
-.u-rueck { margin: 0; }
-.u-rueck:empty { display: none; }
-.u-rueck.richtig strong { color: var(--ok); }
-.u-rueck.falsch strong { color: var(--nein); }
-.u-rueck a { color: var(--tinte); font-weight: 600; }
-.weiter { justify-self: start; height: 44px; padding: 0 24px; border-radius: 999px; border: 0; background: var(--tinte); color: #fff; font-weight: 600; }
-
-.fuss { margin-top: 48px; padding: 24px 0 48px; border-top: 1px solid var(--linie2); font-size: .8125rem; color: var(--leise); }
+.fuss { margin-top: 56px; padding: 24px 0 48px; border-top: 1px solid var(--linie2); font-size: .8125rem; color: var(--leise); }
 .fuss p { margin: 0; max-width: 72em; }
+
+/* ---------- Dialog: Was ist ein Menschenbild? ---------- */
+.def { width: min(880px, 100% - 32px); max-height: min(720px, 100svh - 32px); padding: 0; border: 0; border-radius: 24px; background: var(--papier); color: var(--tinte); box-shadow: 0 40px 80px -30px rgba(0,0,0,.5); }
+.def[open] { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.def::backdrop { background: rgba(35,38,46,.45); backdrop-filter: blur(3px); }
+.def-kopf { position: relative; padding: 24px 32px 8px; }
+.def-kopf h2 { margin: 4px 0 0; font: 400 2.25rem/1.1 var(--serif); }
+.schliessen { position: absolute; right: 24px; top: 24px; }
+.schliessen svg { fill: none; stroke: var(--tinte); }
+.def-schritte { display: flex; gap: 8px; padding: 8px 32px 16px; overflow-x: auto; border-bottom: 1px solid var(--linie); }
+.def-schritte button { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px 0 6px; border-radius: 999px; border: 1px solid var(--linie2); background: #fff; font-weight: 600; font-size: .875rem; }
+.def-schritte span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--grund, #efe8dc); font: 600 .8125rem var(--mono); }
+.def-schritte [aria-current="step"] { background: var(--tinte); color: #fff; border-color: var(--tinte); }
+.def-schritte [aria-current="step"] span { background: #fff; color: var(--tinte); }
+.def-inhalt { overflow: auto; padding: 24px 32px; }
+.def-teil > p { margin: 0 0 12px; }
+.def-gross { font: 400 2rem/1.2 var(--serif); margin-bottom: 24px !important; }
+.def-gross em { color: var(--dim); }
+.def-zwei, .def-paar { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.def-zwei > div, .def-karte { padding: 16px 20px; border-radius: var(--r); background: #f3ece0; }
+.def-zwei ul { margin: 8px 0 0; padding-left: 20px; }
+.def-karte h3 { margin: 4px 0 8px; font: 400 1.5rem/1.15 var(--serif); }
+.def-karte p { margin: 0; }
+.def-bsp { margin-top: 12px !important; font: italic 400 1.25rem/1.3 var(--serif); }
+.def-achtung { margin: 16px 0 0 !important; padding: 12px 16px; border-radius: 12px; background: #f6e6cf; }
+.def-fragen { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 12px; }
+.def-fragen li { display: flex; align-items: center; gap: 16px; font: 400 1.75rem/1.15 var(--serif); }
+.def-fragen li span { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--linie2); font: 600 1rem var(--mono); }
+.def-fragen .haupt { font-size: 2.25rem; }
+.def-fragen .haupt span { background: var(--tinte); color: #fff; border-color: var(--tinte); }
+.def-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.def-liste li { display: grid; grid-template-columns: 200px 1fr; gap: 16px; padding: 12px 16px; border-radius: 12px; background: #f3ece0; }
+.def-liste b { font: 400 1.375rem/1.2 var(--serif); }
+.def-drei { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.def-drei div { display: grid; gap: 4px; align-content: start; padding: 16px; border-radius: var(--r); background: #f3ece0; }
+.def-drei strong { font: 400 1.625rem/1.1 var(--serif); }
+.def-drei small { color: var(--leise); }
+.def-fuss { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 32px 24px; border-top: 1px solid var(--linie); }
+.def-stand { font: 600 .875rem var(--mono); color: var(--leise); }
+.leise-knopf, .dunkel-knopf { height: 44px; padding: 0 24px; border-radius: 999px; font-weight: 600; }
+.leise-knopf { border: 1px solid var(--linie2); background: #fff; }
+.leise-knopf:disabled { opacity: .4; cursor: default; }
+.dunkel-knopf { border: 0; background: var(--tinte); color: #fff; }
 
 /* ---------- Tablet ---------- */
 @media (max-width: 1100px) {
-  .held { grid-template-columns: minmax(0, 1fr) 360px; }
-  .achse { grid-template-columns: 120px 120px minmax(0, 1fr) 120px; }
+  .dims button { font-size: .8125rem; }
+  .unten { flex-wrap: wrap; }
+  .chips { flex-basis: 100%; }
+  .steuerung { flex: 1; }
+  .regler { flex: 1; width: auto; }
+  .leiste-karte { flex: 1; } .achswahl { flex: 1; width: auto; }
+  .info { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .info .einordnung { grid-column: 1 / -1; }
+  .info.ist-vergleich { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
 @media (max-width: 900px) {
-  .held { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; }
-  .modell { height: 40svh; min-height: 320px; }
+  .kopf { flex-direction: column; align-items: start; gap: 4px; }
   .kopf .lead { display: none; }
-  .tafel { overflow: visible; }
-  .karte { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; align-items: start; }
-  .karte > :not(.szene) { grid-column: 1; }
-  .karte .szene { grid-column: 2; grid-row: 1 / span 3; margin: 0; grid-template-columns: 1fr; }
-  .g-begriffe, .g-zitat, .g-folgt, .g-kritik { grid-column: 1 / -1; }
-  .b-def, .b-paar, .b-fragen, .b-funktionen { grid-column: 1 / -1; }
-  .kopf { flex-direction: column; align-items: start; gap: 8px; }
-  .lead { text-align: left; }
+  .dims { grid-template-columns: repeat(3, 1fr); }
+  .modell { height: 42svh; min-height: 300px; }
+  .sb-zeile, .zwei .sb-zeile { grid-template-columns: 1fr; }
+  .zwei .sb-zeile { grid-template-columns: 1fr 1fr; }
+  .sb-name { grid-column: 1 / -1; padding: 12px 20px; }
+  .sb-zelle { border-left: 0; }
+  .zwei .sb-zelle + .sb-zelle { border-left: 1px solid var(--linie); }
 }
 /* ---------- Handy ---------- */
 @media (max-width: 640px) {
   .wrap { width: calc(100% - 32px); }
-  .kopf { padding: 16px 0 12px; }
-  .kopf .lead { display: none; }
-  .kopf h1 { font-size: 2.5rem; }
-  .held { gap: 12px; }
-  .modell { height: 38svh; min-height: 260px; border-radius: 16px; }
+  .kopf { padding: 12px 0 8px; }
   .kopf .kicker { letter-spacing: .02em; font-size: .6875rem; }
-  #weg, #hin { display: none; }
-  .leiste { gap: 8px; }
-  .leiste .seg button { padding: 0 12px; }
-  .leiste-karte { order: 3; flex-basis: 100%; }
-  .leiste-figur { order: 2; }
-  .knoepfe { order: 2; }
-  .regler { padding: 0 12px; }
-  .achswahl { padding-left: 8px; }
-  .achswahl select { font-size: .75rem; }
-  .tafel { padding: 12px; border-radius: 16px; }
+  .kopf h1 { font-size: 2.5rem; }
   .dims { display: none; }
   .dim-menue { display: block; }
-  .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px; padding: 0 12px 4px; scrollbar-width: none; }
+  .oben { flex-wrap: nowrap; }
+  .seg button { padding: 0 12px; }
+  .modell { height: 40svh; min-height: 260px; border-radius: 16px; }
+  .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 16px 4px; scrollbar-width: none; }
   .chips button { flex: none; }
-  .karte { grid-template-columns: 1fr; }
-  .karte > *, .karte .szene { grid-column: 1; grid-row: auto; }
-  .karte .szene { display: grid; grid-template-columns: 45% 1fr; align-items: center; }
-  .karte .szene figcaption { padding: 8px 12px; font-size: .8125rem; }
-  .karte h2 { font-size: 1.625rem; }
+  .nur-gross { display: none; }
+  .vergleich-knopf { padding: 0 12px 0 8px; }
+  .regler { padding: 0 12px; }
+  .leiste-karte { flex-basis: 100%; order: 3; }
+  .steuerung { flex-wrap: wrap; }
+  .info, .info.ist-vergleich { grid-template-columns: 1fr; }
+  .info-text h2 { font-size: 1.5rem; }
+  .szene { display: grid; grid-template-columns: 45% 1fr; align-items: center; }
+  .szene figcaption { padding: 8px 12px; font-size: .8125rem; }
+  .achse { grid-template-columns: 72px minmax(0, 1fr) 72px; font-size: .6875rem; }
   .abschnitt-kopf h2 { font-size: 1.875rem; }
-  .g-block, .b-def, .b-fragen, .b-funktionen, .b-differenz, .brille, .pruefen, .uebung { padding: 16px; }
-  .achse { grid-template-columns: 1fr 1fr; gap: 4px 8px; }
-  .a-name { grid-column: 1 / -1; }
-  .a-bahn { grid-column: 1 / -1; grid-row: 2; }
-  .a-min { text-align: left; grid-row: 3; } .a-max { text-align: right; grid-row: 3; }
-  .drei, .brille-sicht, .pruefen ol, .u-optionen { grid-template-columns: 1fr; }
-  .u-satz { font-size: 1.5rem; }
+  .zwei .sb-zeile { grid-template-columns: 1fr; }
+  .zwei .sb-zelle + .sb-zelle { border-left: 0; border-top: 1px dashed var(--linie); }
+  .sb-zelle, .sb-name { padding: 12px 16px; }
+  .sb-zelle .rolle-marke { top: 12px; left: 16px; }
+  .fall-satz { font-size: 1.375rem; }
+  .brille { grid-template-columns: 1fr; gap: 16px; padding-top: 0; }
+  .gestell, .brille::before { display: none; }
+  .glas { min-height: 0; padding: 20px 24px; border-radius: 32px; border-width: 6px; }
+  .brillen-wahl { gap: 4px; }
+  .brillen-wahl button { min-width: 72px; padding: 4px; }
+  .linse { width: 52px; height: 52px; font-size: 1.375rem; }
+  .def-kopf, .def-inhalt { padding-left: 20px; padding-right: 20px; }
+  .def-schritte { padding: 8px 20px 12px; }
+  .def-fuss { padding: 12px 20px 16px; }
+  .def-gross { font-size: 1.5rem; }
+  .def-zwei, .def-paar, .def-drei { grid-template-columns: 1fr; }
+  .def-liste li { grid-template-columns: 1fr; gap: 4px; }
+  .def-fragen li { font-size: 1.375rem; } .def-fragen .haupt { font-size: 1.75rem; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } }
