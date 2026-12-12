@@ -624,7 +624,7 @@ export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
   function setzeModus(m, achsen) {
     modus = m;
     karte.visible = m === "karte";
-    if (m === "karte") { ordneKarte(achsen, reduziert.matches); kamZiel.set(0, 1.7, 0); kamAbstand = 7.4; hoehe = 0.2; }
+    if (m === "karte") { ordneKarte(achsen, reduziert.matches); kamZiel.set(0, 1.75, 0); kamAbstand = 8.8; hoehe = 0.14; }
     else { kamZiel.set(0, 1.25, 0); kamAbstand = 6.6; hoehe = 0; }
     stelleKamera();
     groesse();

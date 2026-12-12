@@ -135,6 +135,7 @@ function setzeModus(m) {
   $("regler").hidden = m !== "figur";
   $("leiste-karte").hidden = m !== "karte";
   $("modell").classList.toggle("ist-karte", m === "karte");
+  document.body.classList.toggle("ist-karte-ansicht", m === "karte");
   buehne?.setzeModus(m, achsen);
 }
 function baueAchswahl() {
