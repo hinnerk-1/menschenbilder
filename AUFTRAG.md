@@ -19,3 +19,7 @@ Gleicher Ausgangspunkt der Figuren, Vergleich A/B mit geteilter Bühne und doppe
 - Achsenwerte sind didaktische Einordnung – mit der Lerngruppe diskutierbar machen.
 - Test auf echten Geräten (iPad, iPhone), Bildschirmleser.
 - Weitere Positionen denkbar: Beauvoir, Tomasello, Behaviorismus, Islam, Hinduismus, Humanismus.
+
+## Browser-Icon
+
+Der Seitentitel im Browser-Tab hat ein eigenes PNG-Favicon. Das Icon wurde bei 16 Pixeln visuell geprüft. Der relative Pfad und die PNG-Datei wurden im lokalen Stand geprüft.
