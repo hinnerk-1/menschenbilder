@@ -29,6 +29,7 @@ button { cursor: pointer; }
 
 /* ---------- Kopf ---------- */
 .kopf { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 16px 0 12px; }
+.kopf .kicker { font: 600 .8125rem/1.4 var(--sans); letter-spacing: .06em; color: var(--tinte); opacity: .8; -webkit-font-smoothing: antialiased; }
 .kopf h1 { margin: 0; font: 400 3rem/1 var(--serif); letter-spacing: -.01em; }
 .titel-knopf { display: inline-flex; align-items: flex-start; gap: 8px; padding: 0; border: 0; background: none; font: inherit; text-align: left; }
 .titel-knopf em { color: var(--dim); transition: color .4s; }
@@ -243,7 +244,7 @@ h3 { margin: 0 0 8px; font: 700 1rem/1.3 var(--sans); }
 @media (max-width: 640px) {
   .wrap { width: calc(100% - 32px); }
   .kopf { padding: 12px 0 8px; }
-  .kopf .kicker { letter-spacing: .02em; font-size: .6875rem; }
+  .kopf .kicker { letter-spacing: .02em; font-size: .75rem; }
   .kopf h1 { font-size: 2.5rem; }
   .dims { display: none; }
   .dim-menue { display: block; }
