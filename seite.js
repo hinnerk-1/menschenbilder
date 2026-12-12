@@ -169,7 +169,7 @@ function baueBrille() {
   $("br-bild").innerHTML = brillenSzene();
   $("br-wahl").innerHTML = BRILLE.sichten.map((s, i) => {
     const b = nachId[s.id];
-    return `<button type="button" data-i="${i}" style="--d:${dimVon[b.dim].farbe}" aria-pressed="${i === 0}"><span class="linse" aria-hidden="true">${b.symbol}</span><span>${kurz(b)}</span></button>`;
+    return `<button type="button" data-i="${i}" style="--d:${dimVon[b.dim].farbe}" aria-pressed="${i === 0}">${kurz(b)}</button>`;
   }).join("");
   const zeige = (i) => {
     const s = BRILLE.sichten[i], b = nachId[s.id];

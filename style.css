@@ -152,16 +152,14 @@ h3 { margin: 0 0 8px; font: 700 1rem/1.3 var(--sans); }
 .fall-satz { margin: 0; font: 400 1.75rem/1.2 var(--serif); }
 .fall-bild { border-radius: 24px; overflow: hidden; box-shadow: var(--schatten); }
 .fall-bild svg { display: block; width: 100%; height: auto; }
-.brillen-wahl { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 24px 0 8px; }
-.brillen-wahl button { display: grid; justify-items: center; gap: 4px; padding: 4px 8px; border: 0; background: none; font-weight: 600; font-size: .875rem; min-width: 88px; }
-.linse { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: rgba(255,255,255,.85); border: 3px solid var(--linie2); font-size: 1.75rem; transition: transform .25s, border-color .25s, background .25s; }
-.brillen-wahl button[aria-pressed="true"] .linse { border-color: var(--tinte); background: color-mix(in srgb, var(--d) 22%, #fff); transform: scale(1.08); }
-.brille { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 64px; color: var(--tinte); }
-.brille::before { content: ""; position: absolute; left: 50%; top: 40px; width: 80px; height: 40px; margin-left: -40px; border: 8px solid var(--tinte); border-bottom: 0; border-radius: 48px 48px 0 0; }
 #brille { --b: var(--dim); }
 .fall-bild { position: relative; border: 6px solid var(--b); transition: border-color .35s; }
-.fall-bild::after { content: ""; position: absolute; inset: 0; background: var(--b); opacity: .13; mix-blend-mode: multiply; transition: background .35s; pointer-events: none; }
-.gestell { display: none; }
+.fall-bild::after { content: ""; position: absolute; inset: 0; background: var(--b); opacity: .13; mix-blend-mode: multiply; pointer-events: none; }
+.brillen-wahl { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 24px 0 24px; }
+.brillen-wahl button { height: 44px; padding: 0 20px; border-radius: 999px; border: 2px solid var(--linie2); background: rgba(255,255,255,.85); font-weight: 600; font-size: 1rem; transition: background .25s, border-color .25s, color .25s; }
+.brillen-wahl button[aria-pressed="true"] { background: var(--tinte); border-color: var(--tinte); color: #fff; }
+.brille { display: grid; grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr); align-items: stretch; color: var(--tinte); }
+.steg { align-self: start; height: 28px; margin-top: 64px; border: 8px solid var(--tinte); border-bottom: 0; border-radius: 40px 40px 0 0; box-sizing: border-box; }
 .glas { min-height: 220px; padding: 32px 40px; border-radius: 56px 56px 96px 96px; border: 8px solid var(--tinte); background: color-mix(in srgb, var(--b) 22%, #fffaf1); box-shadow: inset 0 0 0 6px rgba(255,255,255,.55), 0 18px 32px -22px rgba(0,0,0,.4); display: grid; align-content: center; gap: 8px; text-align: center; transition: background .35s; }
 .glas p { margin: 0; }
 .glas-titel { font: 400 1.5rem/1.15 var(--serif); }
@@ -271,12 +269,10 @@ h3 { margin: 0 0 8px; font: 700 1rem/1.3 var(--sans); }
   .sb-zelle { font-size: 1.0625rem; }
   .sb-zelle blockquote { font-size: 1.5rem; }
   .fall-satz { font-size: 1.375rem; }
-  .brille { grid-template-columns: 1fr; gap: 16px; padding-top: 0; }
-  .gestell, .brille::before { display: none; }
+  .brille { grid-template-columns: 1fr; gap: 16px; }
+  .steg { display: none; }
   .glas { min-height: 0; padding: 20px 24px; border-radius: 32px; border-width: 6px; }
-  .brillen-wahl { gap: 4px; }
-  .brillen-wahl button { min-width: 72px; padding: 4px; }
-  .linse { width: 52px; height: 52px; font-size: 1.375rem; }
+  .brillen-wahl button { padding: 0 14px; font-size: .9375rem; }
   .def-kopf, .def-inhalt { padding-left: 20px; padding-right: 20px; }
   .def-schritte { padding: 8px 20px 12px; }
   .def-fuss { padding: 12px 20px 16px; }
