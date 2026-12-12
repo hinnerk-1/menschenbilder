@@ -99,10 +99,12 @@ function zeigeInfo() {
 /* ---------- Steckbrief: gleiche Zeilen für A und B ---------- */
 function zeigeSteckbrief() {
   const spalten = vergleich && B ? [A, B] : [A];
-  $("g-titel").textContent = spalten.length > 1 ? `${kurz(A)} und ${kurz(B)} im Vergleich` : A.titel;
-  const zeile = (titel, f) => `<div class="sb-zeile"><p class="sb-name">${titel}</p>${spalten.map((b, i) => `<div class="sb-zelle" style="--d:${dimVon[b.dim].farbe}">${spalten.length > 1 ? `<span class="rolle-marke rolle-${i ? "B" : "A"}">${i ? "B" : "A"}</span>` : ""}${f(b)}</div>`).join("")}</div>`;
-  $("steckbrief").className = "steckbrief" + (spalten.length > 1 ? " zwei" : "");
-  $("steckbrief").innerHTML =
+  const zwei = spalten.length > 1;
+  $("g-titel").textContent = zwei ? `${kurz(A)} und ${kurz(B)} im Vergleich` : A.titel;
+  const zeile = (titel, f) => `<div class="sb-zeile"><p class="sb-name">${titel}</p>${spalten.map((b, i) => `<div class="sb-zelle" style="--d:${dimVon[b.dim].farbe}">${zwei ? `<span class="rolle-marke rolle-${i ? "B" : "A"} nur-handy">${i ? "B" : "A"}</span>` : ""}${f(b)}</div>`).join("")}</div>`;
+  const kopf = zwei ? `<div class="sb-kopf" aria-hidden="true"><span></span>${spalten.map((b, i) => `<div style="--d:${dimVon[b.dim].farbe}"><span class="rolle-marke rolle-${i ? "B" : "A"}">${i ? "B" : "A"}</span><b>${kurz(b)}</b></div>`).join("")}</div>` : "";
+  $("steckbrief").className = "steckbrief" + (zwei ? " zwei" : "");
+  $("steckbrief").innerHTML = kopf +
     zeile("Schlüsselbegriffe", (b) => `<dl>${b.begriffe.map(([w, e]) => `<dt>${w}</dt><dd>${e}</dd>`).join("")}</dl>`) +
     zeile("Im Original", (b) => `<blockquote>${b.zitat[0].startsWith("„") ? b.zitat[0] : `„${b.zitat[0]}“`}</blockquote><p class="quelle">${b.person}, ${b.zitat[1]}</p>`) +
     zeile("Was folgt daraus?", (b) => `<p>${b.folgt}</p>`) +
