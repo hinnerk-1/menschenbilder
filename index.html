@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Menschenbilder für Werte und Normen, Jahrgang 12: eine Figur, die je nach Theorie ihre Haltung ändert – mit Erklärungen, Landkarte der Positionen und Übung.">
+  <meta name="theme-color" content="#efe8dc">
+  <title>Menschenbilder · Werte und Normen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    } }
+  </script>
+  <script type="module" src="seite.js"></script>
+</head>
+<body>
+<main>
+  <header class="kopf wrap">
+    <div>
+      <p class="kicker">Werte und Normen · Jahrgang 12 · Anthropologie</p>
+      <h1>Menschen<em>bilder</em></h1>
+    </div>
+    <p class="lead">Was ist der Mensch? Wähle eine Antwort. Die Figur nimmt ihre Haltung ein.</p>
+  </header>
+
+  <section class="held wrap" aria-label="Figur und Auswahl">
+    <div class="buehne">
+      <div class="modell" id="modell">
+        <p class="etikett" id="etikett" hidden></p>
+        <p class="kein3d" id="kein3d" hidden>Die räumliche Figur braucht WebGL. Alle Inhalte stehen rechts und weiter unten.</p>
+      </div>
+      <div class="leiste">
+        <div class="seg" role="group" aria-label="Ansicht">
+          <button type="button" data-modus="figur" aria-pressed="true">Figur</button>
+          <button type="button" data-modus="karte" aria-pressed="false">Landkarte</button>
+        </div>
+        <div class="leiste-figur" id="leiste-figur">
+          <label class="regler"><span class="sr">Blickwinkel</span>
+            <input type="range" id="winkel" min="-180" max="180" value="20" step="1" aria-label="Blickwinkel auf die Figur">
+          </label>
+        </div>
+        <div class="leiste-karte" id="leiste-karte" hidden>
+          <label class="achswahl"><span>→</span><select id="achse-x" aria-label="Achse nach rechts"></select></label>
+          <label class="achswahl"><span>↑</span><select id="achse-y" aria-label="Achse nach oben"></select></label>
+          <label class="achswahl"><span>↗</span><select id="achse-z" aria-label="Achse nach hinten"></select></label>
+        </div>
+        <div class="knoepfe">
+          <button type="button" class="rund" id="pause" aria-pressed="false" aria-label="Bewegung anhalten"><svg viewBox="0 0 16 16" aria-hidden="true"><rect class="i-pause" x="3" y="2" width="3.5" height="12" rx="1"/><rect class="i-pause" x="9.5" y="2" width="3.5" height="12" rx="1"/><path class="i-play" d="M4 2.5v11l9-5.5z"/></svg></button>
+          <button type="button" class="rund" id="weg" aria-label="Verkleinern"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="2" rx="1"/></svg></button>
+          <button type="button" class="rund" id="hin" aria-label="Vergrößern"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="2" rx="1"/><rect x="7" y="3" width="2" height="10" rx="1"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="tafel" id="tafel">
+      <div class="dims" id="dims" role="group" aria-label="Dimension des Menschseins"></div>
+      <label class="dim-menue"><span class="sr">Dimension</span><select id="dim-menue"></select></label>
+      <p class="dim-frage" id="dim-frage"></p>
+      <div class="chips" id="chips" role="group" aria-label="Menschenbild wählen"></div>
+      <article class="karte" id="karte" aria-live="polite">
+        <p class="kicker" id="k-kicker"></p>
+        <h2 id="k-titel"></h2>
+        <p class="these" id="k-these"></p>
+        <figure class="szene">
+          <div class="szene-bild" id="k-bild" aria-hidden="true"></div>
+          <figcaption><strong id="k-alltag"></strong> <span id="k-satz"></span></figcaption>
+        </figure>
+      </article>
+    </aside>
+  </section>
+
+  <section class="abschnitt wrap" id="genauer" aria-labelledby="g-titel">
+    <div class="abschnitt-kopf">
+      <p class="kicker">Genauer erklärt</p>
+      <h2 id="g-titel">Begriffe, Zitat, Kritik</h2>
+    </div>
+    <div class="genauer">
+      <div class="g-block g-begriffe"><h3>Schlüsselbegriffe</h3><dl id="g-begriffe"></dl></div>
+      <div class="g-block g-zitat"><h3>Im Original</h3><blockquote id="g-zitat"></blockquote><p class="quelle" id="g-quelle"></p></div>
+      <div class="g-block g-folgt"><h3>Was folgt daraus?</h3><p id="g-folgt"></p></div>
+      <div class="g-block g-kritik"><h3>Kritik</h3><p id="g-kritik"></p></div>
+      <div class="g-block g-achsen"><h3>Einordnung</h3><div id="g-achsen" class="achsen"></div><p class="hinweis">Didaktische Einordnung von −2 bis +2, keine Messung. In der Landkarte oben lassen sich alle Positionen vergleichen.</p></div>
+    </div>
+  </section>
+
+  <section class="abschnitt wrap" id="begriff" aria-labelledby="b-titel">
+    <div class="abschnitt-kopf">
+      <p class="kicker">Grundlage</p>
+      <h2 id="b-titel">Was ist ein Menschenbild?</h2>
+    </div>
+    <div class="begriff">
+      <div class="b-def">
+        <p class="gross">Ein Menschenbild ist eine Gesamtvorstellung davon, <em>was der Mensch ist</em> und <em>was er sein kann oder soll</em>.</p>
+        <p>Niemand hat kein Menschenbild. Es steckt meist unausgesprochen in Regeln, Gesetzen, Schulordnungen oder Apps: Wer glaubt, Menschen seien von Natur faul, setzt auf Kontrolle. Wer glaubt, sie seien neugierig, schafft Freiräume. Die Philosophie macht diese Bilder sichtbar und fragt: Stimmt das Bild – und was folgt daraus?</p>
+      </div>
+      <div class="b-paar">
+        <div class="b-karte"><p class="kicker">beschreibend · deskriptiv</p><h3>Wie ist der Mensch?</h3><p>Aussagen über Tatsachen, die Biologie, Psychologie oder Soziologie prüfen können.</p><p class="beispiel">„Menschen handeln oft eigennützig.“</p></div>
+        <div class="b-karte"><p class="kicker">wertend · normativ</p><h3>Wie soll er sein, wie ist er zu behandeln?</h3><p>Aussagen über Werte und Pflichten. Sie lassen sich nicht messen, sondern nur begründen.</p><p class="beispiel">„Jeder Mensch hat Würde.“</p></div>
+      </div>
+      <p class="b-achtung"><strong>Vorsicht:</strong> Aus einem Ist folgt nicht direkt ein Soll. Dass Menschen oft eigennützig sind, heißt nicht, dass sie es sein sollen. Viele Menschenbilder mischen beides: Hobbes beschreibt den Menschen als Konkurrenten – und fordert daraus einen starken Staat.</p>
+
+      <div class="b-fragen">
+        <p class="kicker">Kant fasst die Philosophie in vier Fragen</p>
+        <ol>
+          <li><span>1</span>Was kann ich wissen?</li>
+          <li><span>2</span>Was soll ich tun?</li>
+          <li><span>3</span>Was darf ich hoffen?</li>
+          <li class="haupt"><span>4</span>Was ist der Mensch?</li>
+        </ol>
+        <p>Die ersten drei, so Kant, laufen auf die vierte hinaus. <span class="quelle">Logik, 1800, Einleitung III</span></p>
+      </div>
+
+      <div class="b-funktionen">
+        <h3>Wozu Menschenbilder dienen</h3>
+        <ul>
+          <li><strong>Orientierung:</strong> Wer bin ich, was ist ein gutes Leben?</li>
+          <li><strong>Begründung:</strong> Das Strafrecht setzt voraus, dass Menschen schuldfähig, also frei sind.</li>
+          <li><strong>Abgrenzung:</strong> Was unterscheidet Mensch und Tier, Mensch und Maschine?</li>
+          <li><strong>Kritik:</strong> Ein Menschenbild kann ungerechte Verhältnisse sichtbar machen.</li>
+          <li><strong>Gefahr:</strong> Es kann Menschen auf eine Eigenschaft verkürzen und abwerten.</li>
+        </ul>
+      </div>
+
+      <div class="b-differenz">
+        <h3>Die anthropologische Differenz</h3>
+        <p>Viele Menschenbilder beginnen mit der Frage, was den Menschen vom Tier unterscheidet. Drei Antworten stehen sich gegenüber:</p>
+        <div class="drei">
+          <div><strong>kategorial</strong><span>ein Wesensunterschied – Vernunft, Geist, Symbol (Aristoteles, Descartes, Scheler, Cassirer)</span></div>
+          <div><strong>graduell</strong><span>nur ein Mehr oder Weniger (Darwin, Kognitionsbiologie)</span></div>
+          <div><strong>strukturell</strong><span>andere Lebensform ohne Zusatzsubstanz – Mängelwesen, exzentrisch (Gehlen, Plessner)</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="brille" id="brille">
+      <div class="brille-kopf">
+        <p class="kicker">Ausprobieren · Die Brille</p>
+        <h3>Eine Situation, sechs Menschenbilder</h3>
+        <p class="situation" id="b-situation"></p>
+      </div>
+      <div class="seg brille-wahl" id="b-wahl" role="group" aria-label="Menschenbild als Brille wählen"></div>
+      <div class="brille-sicht" id="b-sicht" aria-live="polite">
+        <div><p class="kicker">So erklärt es</p><p id="b-erkl"></p></div>
+        <div><p class="kicker">Was daraus folgt</p><p id="b-folge"></p></div>
+      </div>
+    </div>
+
+    <div class="pruefen">
+      <h3>Wie prüfe ich ein Menschenbild?</h3>
+      <ol>
+        <li><strong>Erklärt es Erfahrungen?</strong> Passt es zu dem, was wir über Menschen wissen?</li>
+        <li><strong>Ist es in sich stimmig?</strong> Widerspricht es sich selbst?</li>
+        <li><strong>Was blendet es aus?</strong> Wen oder was nimmt es nicht in den Blick?</li>
+        <li><strong>Welche Folgen hat es?</strong> Was würde geschehen, wenn alle danach handelten?</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="abschnitt wrap" id="ueben" aria-labelledby="u-titel">
+    <div class="abschnitt-kopf">
+      <p class="kicker">Üben</p>
+      <h2 id="u-titel">Wer würde das sagen?</h2>
+    </div>
+    <div class="uebung">
+      <div class="u-kopf"><p class="kicker">Aussage <span id="u-stand"></span></p><p class="punkte"><span class="kicker">Sofort richtig</span> <span id="u-punkte">0 / 0</span></p></div>
+      <p class="u-satz" id="u-satz"></p>
+      <div class="u-optionen" id="u-optionen" role="group" aria-label="Antwort wählen"></div>
+      <p class="u-rueck" id="u-rueck" role="status"></p>
+      <button type="button" class="weiter" id="u-weiter" hidden>Weiter</button>
+    </div>
+  </section>
+
+  <footer class="fuss wrap">
+    <p><strong>Quellen</strong> · Kerncurriculum Werte und Normen Sek II Niedersachsen (2018), Rahmenthema Anthropologie · Hinweise zum Zentralabitur 2028 · Kolleg Werte und Normen, Qualifikationsphase (C.C. Buchner) als Orientierung · Zitate nach den angegebenen Werken. Einzelnachweise in RECHERCHE.md im Repository.</p>
+  </footer>
+</main>
+</body>
+</html>
