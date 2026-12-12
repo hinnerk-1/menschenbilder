@@ -114,6 +114,52 @@ function mische(a, b, t) {
   return o;
 }
 
+/* ---------- Bewegungen: je Menschenbild eine eigene, gut sichtbare Bewegung der Figur ---------- */
+const kopie = (h) => { const o = { y: h.y }; for (const k of GELENKE) o[k] = [...h[k]]; return o; };
+const plus = (h, k, x = 0, y = 0, z = 0) => { h[k] = [h[k][0] + x, h[k][1] + y, h[k][2] + z]; };
+const wipp = (t, f = 1, p = 0) => Math.sin(t * f + p);
+const weich = (t, f = 1, p = 0) => (Math.sin(t * f + p) + 1) / 2;
+// Schritt auf der Stelle: s zwischen −1 und 1
+const marsch = (h, s, hub = 0.7, knie = 1.1, arm = 0.5) => {
+  plus(h, "lHue", -hub * Math.max(0, s)); plus(h, "lKnie", knie * Math.max(0, s));
+  plus(h, "rHue", -hub * Math.max(0, -s)); plus(h, "rKnie", knie * Math.max(0, -s));
+  plus(h, "lSch", arm * s); plus(h, "rSch", -arm * s);
+};
+const ANIM = {
+  darwin(h, t) { const b = 1 - weich(t, 0.7); plus(h, "rumpf", 0.55 * b); plus(h, "hals", -0.2 * b); plus(h, "kopf", -0.25 * b); plus(h, "lHue", -0.65 * b); plus(h, "rHue", -0.65 * b); plus(h, "lKnie", b); plus(h, "rKnie", b); h.y -= 0.12 * b; },
+  gehlen(h, t) { plus(h, "rumpf", 0, 0, 0.045 * wipp(t, 17)); plus(h, "lSch", -0.8 + 0.1 * wipp(t, 2), 0, -0.2); plus(h, "lEll", -1.6); plus(h, "kopf", 0, -0.55 * weich(t, 0.6)); },
+  scheler(h, t) { const k = weich(t, 0.9); plus(h, "lSch", 0, 0, -1.2 * (1 - k)); plus(h, "rSch", 0, 0, 1.2 * (1 - k)); plus(h, "kopf", -0.1 * k, 0.45 * wipp(t, 0.5)); plus(h, "rumpf", -0.05 * k); },
+  nietzsche(h, t) { const s = wipp(t, 1.7); plus(h, "lSch", 0, 0, 0.4 * s); plus(h, "rSch", 0, 0, 0.4 * s); plus(h, "rumpf", 0, 0, -0.1 * s); plus(h, "lHue", 0.18 * s); plus(h, "rHue", -0.18 * s); },
+  aristoteles(h, t) { plus(h, "rSch", 0.3 * wipp(t, 2), 0, 0.4 * wipp(t, 1.3)); plus(h, "rEll", -0.4 * weich(t, 2.4)); plus(h, "kopf", 0, 0.35 * wipp(t, 0.9)); plus(h, "lSch", -0.25 * weich(t, 1.1, 1)); },
+  kant(h, t) { const k = weich(t, 0.6); plus(h, "kopf", -0.45 * k); plus(h, "hals", -0.1 * k); plus(h, "rumpf", -0.06 * k); plus(h, "rSch", -0.5 * k, 0, 0.25 * k); plus(h, "rEll", -1.7 * k); },
+  descartes(h, t) { plus(h, "kopf", 0.14 * wipp(t, 1.2)); plus(h, "rEll", 0.2 * wipp(t, 2.4)); plus(h, "rumpf", 0.06 * wipp(t, 0.8)); plus(h, "lSch", 0.12 * wipp(t, 1.5)); },
+  cassirer(h, t) { plus(h, "lSch", -0.3 * weich(t, 1.3), 0, 0.35 * wipp(t, 1.3)); plus(h, "rSch", -0.3 * weich(t, 1.7), 0, -0.35 * wipp(t, 1.7)); plus(h, "rEll", -0.4 * weich(t, 1.7)); plus(h, "kopf", 0, 0.5 * wipp(t, 0.7)); },
+  platon(h, t) { plus(h, "rumpf", 0.07 * wipp(t, 1.6)); plus(h, "lSch", 0, 0, 0.2 * wipp(t, 1.6)); plus(h, "rSch", 0, 0, -0.2 * wipp(t, 1.6)); plus(h, "kopf", 0, 0.2 * wipp(t, 0.5)); },
+  lamettrie(h, t) { const s = Math.tanh(2.5 * wipp(t, 3.4)) / Math.tanh(2.5); marsch(h, s); h.y += 0.02 * Math.abs(Math.cos(t * 3.4)); plus(h, "kopf", 0, 0.25 * Math.sign(wipp(t, 1.7))); },
+  hirn(h, t) { const s = wipp(t, 1.3); plus(h, "lHue", 0.28 * s); plus(h, "rHue", -0.28 * s); plus(h, "lKnie", 0.4 * Math.max(0, s)); plus(h, "rKnie", 0.4 * Math.max(0, -s)); },
+  freud(h, t) { plus(h, "rumpf", 0, 0, 0.09 * wipp(t, 1.1)); plus(h, "lSch", 0, 0, 0.35 * wipp(t, 2.2)); plus(h, "rSch", 0, 0, 0.35 * wipp(t, 2.2)); },
+  hobbes(h, t) { plus(h, "lSch", -0.35 * weich(t, 3)); plus(h, "rSch", -0.35 * weich(t, 3, Math.PI)); plus(h, "rumpf", 0.1 * wipp(t, 3)); plus(h, "lHue", 0.2 * wipp(t, 1.5)); plus(h, "rHue", -0.2 * wipp(t, 1.5)); },
+  rousseau(h, t) { plus(h, "rumpf", 0.06 * wipp(t, 1.4)); plus(h, "kopf", 0.05 * wipp(t, 1), 0.4 * wipp(t, 0.5)); plus(h, "rSch", -0.5 * weich(t, 1.4), 0, -0.2 * weich(t, 1.4)); },
+  dahrendorf(h, t) { const s = wipp(t, 0.8); plus(h, "rumpf", 0, 0.5 * s); plus(h, "kopf", 0, 0.5 * s); plus(h, "lSch", -0.9 * Math.max(0, s)); plus(h, "rSch", -0.9 * Math.max(0, -s)); },
+  buber(h, t) { plus(h, "rSch", -0.35 * wipp(t, 2.2), 0, -0.1); plus(h, "rEll", -0.3 * weich(t, 2.2)); plus(h, "kopf", 0.12 * wipp(t, 1.4)); },
+  pico(h, t) {
+    const w = 0.4, k = (1 - Math.cos(w * t)) / 2, z = 1.3 - 2.2 * k, richtung = Math.sin(w * t);
+    const s = wipp(t, 4.2);
+    plus(h, "lHue", -0.6 * Math.max(0, s)); plus(h, "lKnie", 0.9 * Math.max(0, s)); plus(h, "rHue", -0.6 * Math.max(0, -s)); plus(h, "rKnie", 0.9 * Math.max(0, -s));
+    h.y += 0.02 * Math.abs(Math.cos(t * 4.2)) - 0.03;
+    h.pos = [0, 0.28 + 0.18 + 0.45 * (1.6 - z), z];
+    h.ry = Math.PI * (0.5 + 0.5 * Math.tanh(5 * richtung));
+  },
+  sartre(h, t) { plus(h, "kopf", 0.05 * wipp(t, 1)); },
+  camus(h, t) { const s = wipp(t, 2.2); plus(h, "lHue", 0.3 * s); plus(h, "rHue", -0.3 * s); plus(h, "lKnie", 0.4 * Math.max(0, s)); plus(h, "rKnie", 0.4 * Math.max(0, -s)); plus(h, "rumpf", 0.05 * wipp(t, 2.2)); },
+  plessner(h, t) { plus(h, "kopf", 0, 0.9 * weich(t, 0.8)); plus(h, "lSch", 0, 0, 0.2 * wipp(t, 1.6)); },
+  bieri(h, t) { plus(h, "rEll", 0.18 * wipp(t, 2.4)); plus(h, "rumpf", 0.05 * wipp(t, 0.8)); plus(h, "lSch", 0.2 * wipp(t, 1.3)); },
+  christlich(h, t) { const k = weich(t, 0.9); plus(h, "lSch", 0, 0, -0.5 * (1 - k)); plus(h, "rSch", 0, 0, 0.5 * (1 - k)); plus(h, "kopf", -0.15 * k); plus(h, "rumpf", -0.04 * k); },
+  buddhistisch(h, t) { plus(h, "rumpf", 0.05 * wipp(t, 0.9)); plus(h, "lSch", 0.05 * wipp(t, 0.9)); plus(h, "rSch", 0.05 * wipp(t, 0.9)); plus(h, "kopf", 0.04 * wipp(t, 0.9)); },
+  transhumanismus(h, t) { plus(h, "lSch", -0.7 * weich(t, 1.6)); plus(h, "lEll", -1.3 * weich(t, 1.6)); plus(h, "kopf", 0, 0.5 * wipp(t, 0.9)); plus(h, "rKnie", 0.5 * Math.max(0, wipp(t, 1.6))); },
+  augustinus(h, t) { plus(h, "kopf", 0.05 * wipp(t, 1.2), 0.4 * wipp(t, 0.6)); plus(h, "rEll", 0.2 * wipp(t, 2)); plus(h, "rumpf", 0.05 * wipp(t, 0.7)); }
+};
+
 export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
   let renderer;
   try {
@@ -231,6 +277,12 @@ export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
       const platte = zyl(0.55, 0.6, 0.16, mat(STEIN), 40); platte.position.set(2.35, 0.08, 0.1); g.add(platte);
       const schimp = nebenPuppe("hocken", mat(0x7d6550), 0.92); schimp.wurzel.position.set(2.35, 0.16, 0.1); schimp.wurzel.rotation.y = -1.2; g.add(schimp.wurzel);
       S.held.zusatz = {};
+      return (t) => {
+        const h = kopie(HALTUNG.hocken);
+        plus(h, "rSch", -1.7 + 0.2 * wipp(t, 7), 0, -0.1); plus(h, "rEll", -1.3 + 0.3 * wipp(t, 7)); plus(h, "kopf", 0, 0, 0.12 * wipp(t, 7)); plus(h, "rumpf", 0.1 * wipp(t, 1.5));
+        setzeHaltung(schimp.innen, h);
+        schimp.wurzel.position.y = 0.16 + 0.03 * Math.abs(wipp(t, 3));
+      };
     },
     gehlen(g, S) { // Mängelwesen: ohne Fell und Krallen – erst Haus, Feuer und Werkzeug machen das Leben möglich
       const holz = mat(0x9a7650);
@@ -252,7 +304,7 @@ export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
       const o = box(1.28, 0.08, 0.08, rahmenM); o.position.y = 2.1; r.add(o);
       const sonne = kug(0.45, leuchten(0xffd27a, 1.1)); sonne.position.set(5, 1.4, -2.5); g.add(sonne);
       S.held.zusatz = {};
-      return (t) => { sonne.position.y = 1.4 + 0.08 * Math.sin(t * 0.8); };
+      return (t) => { sonne.position.y = 1.4 + 0.3 * Math.sin(t * 0.8); sonne.scale.setScalar(1 + 0.12 * Math.sin(t * 1.6)); };
     },
     nietzsche(g, S) { // Seil zwischen zwei Masten: der Mensch als Übergang, der sich selbst überwinden soll
       const m = mat(0x6d5a45);
@@ -264,13 +316,22 @@ export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
     aristoteles(g, S) { // Mit anderen sprechen und beraten: Kreis von Gesprächspartnern zwischen zwei Säulen
       const m = mat(0xd5c9b5);
       for (const x of [-2.1, 2.1]) { const s = zyl(0.16, 0.18, 2.4, mat(0xe6dccb), 18); s.position.set(x, 1.2, -1.6); g.add(s); }
+      const ps = [];
       for (let i = 0; i < 4; i++) {
         const a = Math.PI * 0.35 + i * Math.PI * 0.43;
-        const p = nebenPuppe(i % 2 ? "sprechen" : "stehen", m, 0.82);
+        const name = i % 2 ? "sprechen" : "stehen";
+        const p = nebenPuppe(name, m, 0.82);
         p.wurzel.position.set(Math.cos(a) * 1.9, 0, Math.sin(a) * 1.9 - 0.2);
         p.wurzel.rotation.y = -a - Math.PI / 2;
-        g.add(p.wurzel);
+        g.add(p.wurzel); ps.push([p, name]);
       }
+      return (t) => ps.forEach(([p, name], i) => {
+        const h = kopie(HALTUNG[name]);
+        plus(h, "kopf", 0.22 * wipp(t, 1.8 + i * 0.3, i), 0.3 * wipp(t, 0.7, i));
+        if (name === "sprechen") { plus(h, "rSch", 0.35 * wipp(t, 2.6 + i, i), 0, 0.2 * wipp(t, 1.4, i)); plus(h, "rEll", -0.4 * weich(t, 2.6 + i, i)); }
+        else { plus(h, "lSch", -0.4 * weich(t, 1.2, i)); plus(h, "lEll", -0.6 * weich(t, 1.2, i)); }
+        setzeHaltung(p.innen, h);
+      });
     },
     kant(g, S) { // „Der bestirnte Himmel über mir und das moralische Gesetz in mir“
       const sterne = new THREE.Group(); g.add(sterne);
@@ -283,7 +344,7 @@ export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
       }
       const kern = kug(0.06, leuchten(0xffd27a, 2.2)); kern.position.set(0, 0.42, 0.13); S.held.rumpf.add(kern);
       g.userData.aufraeumen = () => S.held.rumpf.remove(kern);
-      return (t) => { sterne.rotation.y = 0.15 * Math.sin(t * 0.1); kern.scale.setScalar(1 + 0.15 * Math.sin(t * 2)); };
+      return (t) => { sterne.rotation.y = 0.3 * Math.sin(t * 0.25); sterne.rotation.z = 0.06 * Math.sin(t * 0.17); sm.emissiveIntensity = 1.1 + 0.6 * Math.sin(t * 2.2); kern.scale.setScalar(1 + 0.3 * Math.sin(t * 2)); };
     },
     descartes(g, S) { // Zwei Substanzen: ein denkendes Licht über dem Kopf, ein Körper wie eine Maschine
       const geist = kug(0.16, leuchten(0x9fc2ff, 1.3)); g.add(geist);
@@ -352,16 +413,28 @@ export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
       const unten = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), eisM); unten.scale.set(1.5, 0.62, 1.3); unten.position.y = 0.55; g.add(unten);
       const spitze = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.4, 7), eisM); spitze.position.y = 1.25; g.add(spitze);
       S.held.zusatz = { y: 1.17, ohneSockel: true };
-      return (t) => { flaeche.position.y = 1.1 + 0.015 * Math.sin(t * 1.2); };
+      return (t) => { const w = 0.06 * Math.sin(t * 1.1); flaeche.position.y = 1.1 + 0.03 * Math.sin(t * 1.2); unten.rotation.z = w; spitze.rotation.z = w; S.heldWurzel.rotation.z = w; };
     },
     hobbes(g, S) { // Naturzustand: zwei Menschen in Abwehrhaltung – ohne Staat traut keiner dem anderen
       const p = nebenPuppe("abwehr", mat(0xb3a38c)); p.wurzel.position.set(1.0, 0.28, 0.1); p.wurzel.rotation.y = -Math.PI / 2; g.add(p.wurzel);
       S.held.zusatz = { ry: 1.0 };
-      return (t) => { p.wurzel.position.x = 1.0 + 0.06 * Math.sin(t * 1.1); };
+      return (t) => {
+        const h = kopie(HALTUNG.abwehr);
+        plus(h, "lSch", -0.35 * weich(t, 3, 1)); plus(h, "rSch", -0.35 * weich(t, 3, 1 + Math.PI)); plus(h, "rumpf", 0.1 * wipp(t, 3, 1));
+        setzeHaltung(p.innen, h);
+        p.wurzel.position.x = 1.0 + 0.14 * Math.sin(t * 1.1); p.wurzel.position.z = 0.1 + 0.1 * Math.sin(t * 0.9);
+      };
     },
     rousseau(g, S) { // Friedlich unter dem Baum: Der Naturmensch ist sich selbst genug
       const b = baum(2.6); b.position.set(-0.9, 0.28, -0.9); g.add(b);
       S.held.zusatz = {};
+      const blaetter = [];
+      for (let i = 0; i < 7; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), mat(i % 2 ? 0x9bb35a : 0xd9b64a)); l.scale.set(1.4, 0.35, 1); l.castShadow = true; g.add(l); blaetter.push(l); }
+      return (t) => blaetter.forEach((l, i) => {
+        const k = (t * 0.22 + i / 7) % 1;
+        l.position.set(-0.9 + 0.55 * Math.sin(i * 2.3) + 0.25 * Math.sin(t * 1.4 + i * 2), 2.5 - k * 2.2, -0.9 + 0.5 * Math.cos(i * 1.7) + 0.2 * Math.cos(t * 1.1 + i));
+        l.rotation.set(t * 1.2 + i, t * 0.8, t * 1.5 + i);
+      });
     },
     dahrendorf(g, S) { // Rollen: drei Masken mit Erwartungen schweben um den Kopf
       const ring = new THREE.Group(); g.add(ring);
@@ -389,14 +462,19 @@ export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
       S.held.zusatz = { ry: 1.0 };
       const kurve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(0.12, 1.9, 0.05), new THREE.Vector3(0.5, 2.45, 0.08), new THREE.Vector3(0.9, 1.9, 0.1));
       const bogen = new THREE.Mesh(new THREE.TubeGeometry(kurve, 30, 0.018, 8), leuchten(0xffc86b, 1.2)); g.add(bogen);
-      return (t) => { bogen.material.emissiveIntensity = 0.8 + 0.6 * Math.sin(t * 2); };
+      return (t) => {
+        bogen.material.emissiveIntensity = 0.8 + 0.6 * Math.sin(t * 2);
+        const h = kopie(HALTUNG.sprechen);
+        plus(h, "rSch", 0.35 * wipp(t, 2.2, 2), 0, -0.1); plus(h, "rEll", -0.3 * weich(t, 2.2, 2)); plus(h, "kopf", 0.12 * wipp(t, 1.4, 2));
+        setzeHaltung(p.innen, h);
+      };
     },
     pico(g, S) { // Der Mensch steht in der Mitte einer Treppe und kann selbst wählen, ob er hinauf- oder hinabsteigt
       const m = mat(STEIN);
       for (let i = 0; i < 9; i++) { const h = 0.18 * (i + 1); const s = box(1.3, h, 0.4, m); s.position.set(0, h / 2, 1.6 - i * 0.4); g.add(s); }
       const oben = kug(0.18, leuchten(0xffd27a, 1)); oben.position.set(0, 2.6, -2.2); g.add(oben);
-      S.held.zusatz = { y: 0.62, ohneSockel: true };
-      return (t) => { oben.position.y = 2.6 + 0.08 * Math.sin(t); };
+      S.held.zusatz = { y: 0.62, ohneSockel: true, ry: Math.PI };
+      return (t) => { oben.position.y = 2.6 + 0.2 * Math.sin(t * 1.3); oben.scale.setScalar(1 + 0.15 * Math.sin(t * 2.6)); };
     },
     sartre(g, S) { // Erst existieren, dann sich selbst entwerfen: die Figur wird beim Gehen Schritt für Schritt fester
       S.held.zusatz = { gehen: true };
@@ -417,11 +495,16 @@ export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
       };
     },
     plessner(g, S) { // Exzentrische Positionalität: der Mensch steht in sich und sieht sich zugleich von außen
-      const blick = nebenPuppe("stehen", glas(0x9fb7e6, 0.3), 1.08); blick.wurzel.position.set(0.9, 0.9, -0.9); blick.wurzel.rotation.y = -0.75; g.add(blick.wurzel);
+      const blick = nebenPuppe("stehen", glas(0x9fb7e6, 0.3), 1.08); blick.wurzel.position.set(1.15, 0.9, 0.65); blick.wurzel.rotation.y = -2.07; g.add(blick.wurzel);
       setzeHaltung(blick.innen, { ...HALTUNG.stehen, y: 0.97, kopf: [0.45, 0, 0], rumpf: [0.12, 0, 0] });
-      const kurve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(0.75, 2.35, -0.75), new THREE.Vector3(0.45, 2.3, -0.3), new THREE.Vector3(0.05, 1.95, 0));
+      const kurve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(1.0, 2.35, 0.55), new THREE.Vector3(0.55, 2.4, 0.3), new THREE.Vector3(0.1, 1.95, 0.08));
       const strahl = new THREE.Mesh(new THREE.TubeGeometry(kurve, 20, 0.012, 6), leuchten(0x9fb7e6, 1)); g.add(strahl);
-      return (t) => { blick.wurzel.position.y = 0.9 + 0.05 * Math.sin(t); };
+      return (t) => {
+        blick.wurzel.position.y = 0.9 + 0.1 * Math.sin(t * 1.2);
+        const h = { ...HALTUNG.stehen, y: 0.97, kopf: [0.45, 0, 0], rumpf: [0.12, 0, 0] };
+        h.rSch = [-0.2, 0, -2.4]; h.rEll = [-0.3 + 0.5 * Math.sin(t * 5), 0, 0];
+        setzeHaltung(blick.innen, h);
+      };
     },
     bieri(g, S) { // Kompatibilismus: an der Weggabelung überlegen – Gründe bestimmen den Willen, und gerade das ist Freiheit
       const m = mat(0x7a5a3a);
@@ -439,7 +522,8 @@ export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
     buddhistisch(g, S) { // Unter dem Baum in Ruhe: das Selbst ist kein fester Kern, Leiden entsteht aus Anhaften
       const b = baum(3); b.position.set(0, 0.28, -1.3); g.add(b);
       const ring = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.012, 8, 64), leuchten(0xc08a2e, 0.8)); ring.rotation.x = Math.PI / 2; ring.position.y = 0.45; g.add(ring);
-      return (t) => { const k = 1 + 0.04 * Math.sin(t * 0.9); ring.scale.set(k, k, k); };
+      ring.material.transparent = true;
+      return (t) => { const k = (t * 0.22) % 1, sk = 0.55 + 0.95 * k; ring.scale.set(sk, sk, sk); ring.material.opacity = 1 - k; };
     },
     transhumanismus(g, S) { // Technik ersetzt Körperteile: leuchtende Prothesen, ein Datenring um den Kopf
       const cyan = leuchten(0x3ad0e0, 0.9);
@@ -690,6 +774,13 @@ export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
     if (z.schlagen && S.tH >= 1) {
       const s = pausiert ? 0.5 : (Math.sin(t * 4) + 1) / 2;
       h = { ...h, rumpf: [0.25, 0, 0], rSch: [-0.6 - 1.6 * s, 0, -0.15], rEll: [-0.5 - 0.4 * s, 0, 0], lSch: [-0.7, 0, 0.2], lEll: [-0.8, 0, 0] };
+    }
+    if (S.tH >= 1) {
+      h = kopie(h);
+      plus(h, "rumpf", 0.015 * wipp(t, 1.5)); // Atmen
+      ANIM[S.bild.id]?.(h, t, S);
+      if (h.pos) S.heldWurzel.position.set(...h.pos);
+      if (h.ry !== undefined) S.heldWurzel.rotation.y = h.ry;
     }
     setzeHaltung(S.held, h);
     if (S.tick && S.tH >= 1) S.tick(t);
