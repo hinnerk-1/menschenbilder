@@ -44,7 +44,7 @@ function baueChips() {
   $("dim-menue").value = dim;
   $("chips").innerHTML = BILDER.filter((b) => b.dim === dim).map((b) => {
     const rolle = b === A ? "A" : (vergleich && b === B ? "B" : "");
-    return `<button type="button" data-id="${b.id}" aria-pressed="${!!rolle}" ${rolle ? `data-rolle="${rolle}"` : ""}><span class="sym" aria-hidden="true">${b.symbol}</span>${kurz(b)}${rolle && vergleich ? `<span class="rolle">${rolle}</span>` : ""}</button>`;
+    return `<button type="button" data-id="${b.id}" aria-pressed="${!!rolle}" ${rolle ? `data-rolle="${rolle}"` : ""}>${kurz(b)}${rolle && vergleich ? `<span class="rolle">${rolle}</span>` : ""}</button>`;
   }).join("");
 }
 $("chips").addEventListener("click", (e) => { const b = e.target.closest("[data-id]"); if (b) waehle(b.dataset.id); });
