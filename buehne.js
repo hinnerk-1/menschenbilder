@@ -9,8 +9,8 @@ const glatt = (t) => t * t * (3 - 2 * t);
 const lerp = (a, b, t) => a + (b - a) * t;
 
 export const FARBE = {
-  natur: 0x6f8136, vernunft: 0x2f5d9a, leib: 0xb4463c,
-  gemeinschaft: 0xc08a2e, freiheit: 0x6b4e9b, sinn: 0x2d7f7a
+  natur: 0x586a22, vernunft: 0x2f5d9a, leib: 0xb4463c,
+  gemeinschaft: 0x8f5e0c, freiheit: 0x6b4e9b, sinn: 0x256f6b
 };
 const GIPS = 0xeee6d8, GIPS_DUNKEL = 0xc9bca6, STEIN = 0xd8cebe, TINTE = 0x2a2f3a;
 
@@ -160,7 +160,9 @@ const ANIM = {
   augustinus(h, t) { plus(h, "kopf", 0.05 * wipp(t, 1.2), 0.4 * wipp(t, 0.6)); plus(h, "rEll", 0.2 * wipp(t, 2)); plus(h, "rumpf", 0.05 * wipp(t, 0.7)); }
 };
 
-export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
+export function baueBuehne(host, { onPick, etikett, etikettB, etikettHover, kurz, titelKurz, onWinkel } = {}) {
+  const kurzName = kurz || ((p) => p.person.split(" ").slice(-1)[0]);
+  const titelName = titelKurz || ((p) => p.titel);
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
@@ -191,6 +193,7 @@ export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
 
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 60);
   const controls = new OrbitControls(camera, renderer.domElement);
+  renderer.domElement.style.touchAction = "pan-y";
   controls.enablePan = false;
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
@@ -232,6 +235,15 @@ export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
   }
 
   /* ----- Werkzeuge für Requisiten ----- */
+  function entsorge(obj) {
+    if (!obj) return;
+    const mats = new Set();
+    obj.traverse((o) => {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => mats.add(m));
+    });
+    mats.forEach((m) => { m.map?.dispose?.(); m.dispose?.(); });
+  }
   const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, ...o });
   const box = (w, h, d, m) => { const n = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); n.castShadow = n.receiveShadow = true; return n; };
   const zyl = (r1, r2, h, m, s = 20) => { const n = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, s), m); n.castShadow = n.receiveShadow = true; return n; };
@@ -294,7 +306,7 @@ export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
       for (let i = 0; i < 4; i++) { const s = zyl(0.035, 0.035, 0.6, holz); s.rotation.z = Math.PI / 2; s.rotation.y = i * Math.PI / 4; s.position.y = 0.05; feuer.add(s); }
       const flamme = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.45, 12), leuchten(0xff9a3c, 1.4)); flamme.position.y = 0.28; feuer.add(flamme);
       const licht = new THREE.PointLight(0xff9a3c, 2.5, 3); licht.position.y = 0.5; feuer.add(licht);
-      const speer = zyl(0.02, 0.02, 1.7, holz); speer.position.set(0, -0.15, 0); S.held.rHand.add(speer); g.userData.aufraeumen = () => S.held.rHand.remove(speer);
+      const speer = zyl(0.02, 0.02, 1.7, holz); speer.position.set(0, -0.15, 0); S.held.rHand.add(speer); g.userData.aufraeumen = () => { S.held.rHand.remove(speer); entsorge(speer); };
       return (t) => { flamme.scale.set(1, 0.85 + 0.2 * Math.sin(t * 9), 1); licht.intensity = 2.2 + 0.6 * Math.sin(t * 7); };
     },
     scheler(g, S) { // Weltoffenheit: ein offener Rahmen, dahinter ein weiter Horizont statt einer festen Umwelt
@@ -343,7 +355,7 @@ export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
         const s = kug(0.02 + zufall() * 0.025, sm); s.position.set(Math.cos(a) * r, 2.2 + zufall() * 2.6, -Math.sin(a) * r); sterne.add(s);
       }
       const kern = kug(0.06, leuchten(0xffd27a, 2.2)); kern.position.set(0, 0.42, 0.13); S.held.rumpf.add(kern);
-      g.userData.aufraeumen = () => S.held.rumpf.remove(kern);
+      g.userData.aufraeumen = () => { S.held.rumpf.remove(kern); entsorge(kern); };
       return (t) => { sterne.rotation.y = 0.3 * Math.sin(t * 0.25); sterne.rotation.z = 0.06 * Math.sin(t * 0.17); sm.emissiveIntensity = 1.1 + 0.6 * Math.sin(t * 2.2); kern.scale.setScalar(1 + 0.3 * Math.sin(t * 2)); };
     },
     descartes(g, S) { // Zwei Substanzen: ein denkendes Licht über dem Kopf, ein Körper wie eine Maschine
@@ -379,7 +391,7 @@ export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
       z1.position.set(0.04, 0.38, 0.13); z2.position.set(-0.1, 0.24, 0.12);
       S.held.rumpf.add(z1, z2);
       S.gips.color.set(0xc9c3b8); S.gips.metalness = 0.35; S.gips.roughness = 0.45;
-      g.userData.aufraeumen = () => { S.held.rumpf.remove(z1, z2); S.gips.color.set(GIPS); S.gips.metalness = 0; S.gips.roughness = 0.72; };
+      g.userData.aufraeumen = () => { S.held.rumpf.remove(z1, z2); entsorge(z1); entsorge(z2); S.gips.color.set(GIPS); S.gips.metalness = 0; S.gips.roughness = 0.72; };
       return (t) => { z1.rotation.z = t * 1.2; z2.rotation.z = -t * 1.8; };
     },
     hirn(g, S) { // Neuronen feuern, Fäden laufen nach oben wie bei einer Marionette
@@ -392,7 +404,7 @@ export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
       const punkte = [[0.5, 0, 0], [-0.5, 0, 0], [0, 0, 0.3]];
       for (let i = 0; i < 3; i++) { const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]); const l = new THREE.Line(geo, fm); g.add(l); linien.push(l); }
       const hirn = kug(0.1, leuchten(0xff7aa8, 1.2)); hirn.position.set(0, 0.13, 0); S.held.kopfMesh.parent.add(hirn);
-      g.userData.aufraeumen = () => hirn.parent && hirn.parent.remove(hirn);
+      g.userData.aufraeumen = () => { hirn.parent && hirn.parent.remove(hirn); entsorge(hirn); };
       const v = new THREE.Vector3();
       return (t) => {
         hirn.material.emissiveIntensity = 0.6 + 0.8 * Math.abs(Math.sin(t * 4));
@@ -453,7 +465,7 @@ export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
       const werk = box(0.22, 0.05, 0.08, leuchten(0xff7a3c, 1.2)); werk.position.y = 0.58; amboss.add(werk);
       const stiel = zyl(0.018, 0.018, 0.36, mat(0x7a5a3a)); stiel.position.y = -0.12; S.held.rHand.add(stiel);
       const hammer = box(0.08, 0.08, 0.16, eisen); hammer.position.set(0, -0.3, 0); S.held.rHand.add(hammer);
-      g.userData.aufraeumen = () => S.held.rHand.remove(stiel, hammer);
+      g.userData.aufraeumen = () => { S.held.rHand.remove(stiel, hammer); entsorge(stiel); entsorge(hammer); };
       S.held.zusatz = { schlagen: true };
       return (t) => { werk.material.emissiveIntensity = 0.7 + 0.5 * Math.max(0, Math.sin(t * 4)); };
     },
@@ -531,7 +543,7 @@ export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
       const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.046, 0.2, 6, 12), cyan); arm.position.y = -0.14; S.held.lEll.add(arm); teile.push([S.held.lEll, arm]);
       const bein = new THREE.Mesh(new THREE.CapsuleGeometry(0.056, 0.32, 6, 12), cyan); bein.position.y = -0.21; S.held.rKnie.add(bein); teile.push([S.held.rKnie, bein]);
       const ring = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.012, 8, 48), cyan); ring.rotation.x = Math.PI / 2; ring.position.y = 0.12; S.held.kopf.add(ring); teile.push([S.held.kopf, ring]);
-      g.userData.aufraeumen = () => teile.forEach(([e, n]) => e.remove(n));
+      g.userData.aufraeumen = () => teile.forEach(([e, n]) => { e.remove(n); entsorge(n); });
       return (t) => { ring.rotation.z = t; cyan.emissiveIntensity = 0.7 + 0.4 * Math.sin(t * 3); };
     },
     rosa(g, S) { // Beschleunigung: die Figur geht auf einem Laufband, das immer schneller wird, um sie kreist eine Uhr
@@ -578,15 +590,31 @@ export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
     sp.userData.tex.needsUpdate = true;
     sp.scale.set(1.9, 0.36, 1);
   }
-  // Symbolmarke: farbige Scheibe der Dimension mit dem Symbol der Theorie
+  // Symbolmarke: farbige Scheibe der Dimension mit Symbol + lesbarem Kurznamen-Etikett
   function zeichneMarke(sp, p, rolle) {
     const c = sp.userData.c, x = c.getContext("2d"), f = "#" + FARBE[p.dim].toString(16).padStart(6, "0");
-    x.clearRect(0, 0, 160, 160);
-    if (rolle) { x.fillStyle = rolle === "A" ? "#23262e" : "#ffffff"; x.beginPath(); x.arc(80, 80, 78, 0, Math.PI * 2); x.fill(); }
-    x.fillStyle = f; x.beginPath(); x.arc(80, 80, rolle ? 66 : 70, 0, Math.PI * 2); x.fill();
-    x.fillStyle = "rgba(255,255,255,.92)"; x.beginPath(); x.arc(80, 80, rolle ? 54 : 58, 0, Math.PI * 2); x.fill();
-    x.font = "64px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
-    x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(p.symbol || "•", 80, 86);
+    x.clearRect(0, 0, c.width, c.height);
+    const cx = c.width / 2, cy = 56;
+    if (rolle) {
+      x.fillStyle = rolle === "A" ? "#23262e" : "#ffffff";
+      x.beginPath(); x.arc(cx, cy, 50, 0, Math.PI * 2); x.fill();
+      if (rolle === "B") { x.strokeStyle = "#23262e"; x.lineWidth = 4; x.stroke(); }
+    }
+    x.fillStyle = f; x.beginPath(); x.arc(cx, cy, rolle ? 43 : 45, 0, Math.PI * 2); x.fill();
+    x.fillStyle = "rgba(255,255,255,.94)"; x.beginPath(); x.arc(cx, cy, rolle ? 35 : 37, 0, Math.PI * 2); x.fill();
+    x.font = "42px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+    x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(p.symbol || "•", cx, cy + 3);
+    const label = kurzName(p);
+    x.font = "600 28px 'Instrument Sans', system-ui, sans-serif";
+    let tw = x.measureText(label).width;
+    if (tw > 240) { x.font = "600 23px 'Instrument Sans', system-ui, sans-serif"; tw = x.measureText(label).width; }
+    const pw = Math.min(272, Math.max(96, tw + 28)), ph = 42, py = 114;
+    x.fillStyle = rolle === "A" ? "#23262e" : "rgba(251,248,242,.96)";
+    x.strokeStyle = rolle ? "#23262e" : f;
+    x.lineWidth = rolle ? 4 : 3;
+    x.beginPath(); x.roundRect(cx - pw / 2, py, pw, ph, ph / 2); x.fill(); x.stroke();
+    x.fillStyle = rolle === "A" ? "#ffffff" : "#23262e";
+    x.fillText(label, cx, py + ph / 2 + 1);
     sp.userData.tex.needsUpdate = true;
   }
   let achsInfo = {};
@@ -604,7 +632,7 @@ export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
     const platte = new THREE.Mesh(new THREE.BoxGeometry(w * 2, 0.06, w * 2), mat(STEIN)); platte.position.y = 0.07; platte.receiveShadow = true; karte.add(platte);
     for (const p of liste) {
       const grp = new THREE.Group();
-      const sp = leinwandSprite(160, 160); sp.scale.set(0.42, 0.42, 1); sp.userData.id = p.id;
+      const sp = leinwandSprite(280, 176); sp.center.set(0.5, 0.68); sp.scale.set(0.78, 0.49, 1); sp.userData.id = p.id;
       zeichneMarke(sp, p, null);
       const schatten = new THREE.Mesh(new THREE.CircleGeometry(0.08, 20), new THREE.MeshBasicMaterial({ color: FARBE[p.dim], transparent: true, opacity: 0.5 }));
       schatten.rotation.x = -Math.PI / 2;
@@ -628,7 +656,7 @@ export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
       const g = marken.get(p.id);
       const k = achsen.map((a) => p.achsen[a]).join(",");
       const n = belegt.get(k) || 0; belegt.set(k, n + 1);
-      const ver = n ? [Math.cos(n * 2.1) * 0.16 * Math.ceil(n / 3), 0, Math.sin(n * 2.1) * 0.16 * Math.ceil(n / 3)] : [0, 0, 0];
+      const ver = n ? [Math.cos(n * 2.1) * 0.22 * Math.ceil(n / 3), 0, Math.sin(n * 2.1) * 0.22 * Math.ceil(n / 3)] : [0, 0, 0];
       const ziel = new THREE.Vector3(p.achsen[achsen[0]] * w * 0.95 + ver[0], 0.1 + (p.achsen[achsen[1]] + 2) * w * 0.95 + 0.2, -p.achsen[achsen[2]] * w * 0.95 + ver[2]);
       g.userData.ziel = ziel;
       if (sofort) g.position.copy(ziel);
@@ -640,32 +668,51 @@ export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
   B.raum.visible = false;
   let modus = "figur", pausiert = reduziert.matches, vergleich = false;
   let zoom = 1, winkel = 0.35, hoehe = 0;
+  let internKamera = false, sichtbar = true, hoverId = null;
   const kamZiel = new THREE.Vector3(0, 1.25, 0);
   let kamAbstand = 6.6;
 
-  function stelleKamera(S = A) {
+  function kamPose(S = A) {
     const r = kamAbstand / zoom * (vergleich && modus === "figur" ? 1.12 : 1);
-    const pol = 1.22 - hoehe;
+    const pol = THREE.MathUtils.clamp(1.22 - hoehe, controls.minPolarAngle, controls.maxPolarAngle);
     const z = modus === "figur" ? S.held.zusatz || {} : {};
     const w = winkel + (z.blick || 0);
     const ziel = kamZiel.clone(); ziel.y += (z.y || 0) * 0.55;
-    camera.position.set(Math.sin(w) * Math.sin(pol) * r, Math.cos(pol) * r, Math.cos(w) * Math.sin(pol) * r).add(ziel);
-    camera.lookAt(ziel);
-    controls.target.copy(ziel);
+    const pos = new THREE.Vector3(Math.sin(w) * Math.sin(pol) * r, Math.cos(pol) * r, Math.cos(w) * Math.sin(pol) * r).add(ziel);
+    return { pos, ziel };
   }
-  // Drehen mit Maus oder Finger ändert den Blickwinkel; der Regler zeigt ihn an
+  function stelleKamera(S = A) {
+    const { pos, ziel } = kamPose(S);
+    internKamera = true;
+    camera.position.copy(pos);
+    controls.target.copy(ziel);
+    camera.lookAt(ziel);
+    controls.update();
+    internKamera = false;
+  }
+  // Drehen mit Maus oder Finger ändert Blickwinkel und Neigung; der Regler zeigt den Winkel an
   controls.addEventListener("change", () => {
-    if (!controls._ziehe) return;
+    if (internKamera) return;
     const z = (modus === "figur" ? A.held.zusatz : null) || {};
     const off = camera.position.clone().sub(controls.target);
-    winkel = Math.atan2(off.x, off.z) - (z.blick || 0);
-    onWinkel?.(winkel);
+    const r = off.length();
+    if (r > 0.001) {
+      winkel = Math.atan2(off.x, off.z) - (z.blick || 0);
+      const pol = Math.acos(THREE.MathUtils.clamp(off.y / r, -1, 1));
+      hoehe = 1.22 - pol;
+      onWinkel?.(winkel);
+    }
+    anfordern();
   });
-  controls.addEventListener("start", () => (controls._ziehe = true));
-  controls.addEventListener("end", () => (controls._ziehe = false));
+  controls.addEventListener("start", () => {
+    controls._ziehe = true;
+    hoverLeeren();
+    anfordern();
+  });
+  controls.addEventListener("end", () => { controls._ziehe = false; anfordern(); });
 
   function zeigeIn(S, p) {
-    if (S.req) { S.req.userData.aufraeumen?.(); S.raum.remove(S.req); }
+    if (S.req) { S.req.userData.aufraeumen?.(); S.raum.remove(S.req); entsorge(S.req); }
     const { held, gips, gelenk } = S;
     held.zusatz = null; S.tick = null;
     held.wurzel.rotation.z = 0; held.kopf.rotation.y = 0;
@@ -691,7 +738,8 @@ export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
     for (const [id, g] of marken) {
       const rolle = A.bild?.id === id ? "A" : (vergleich && B.bild?.id === id ? "B" : null);
       if (rolle !== g.userData.rolle) { g.userData.rolle = rolle; zeichneMarke(g.userData.sp, g.userData.p, rolle); }
-      const s = rolle ? 0.6 : 0.42; g.userData.sp.scale.set(s, s, 1);
+      g.userData.sp.scale.set(rolle ? 0.94 : 0.78, rolle ? 0.59 : 0.49, 1);
+      g.userData.sp.renderOrder = rolle ? 4 : 1;
     }
   }
 
@@ -708,25 +756,51 @@ export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
   function setzeModus(m, achsen) {
     modus = m;
     karte.visible = m === "karte";
+    hoverLeeren();
     if (m === "karte") { ordneKarte(achsen, reduziert.matches); kamZiel.set(0, 1.75, 0); kamAbstand = 8.8; hoehe = 0.14; }
     else { kamZiel.set(0, 1.25, 0); kamAbstand = 6.6; hoehe = 0; }
     stelleKamera();
     groesse();
   }
 
-  /* ----- Antippen in der Landkarte ----- */
+  /* ----- Antippen & Hover in der Landkarte ----- */
   const ray = new THREE.Raycaster(), maus = new THREE.Vector2();
   let unten = null;
+  function trefferBei(e) {
+    const r = renderer.domElement.getBoundingClientRect();
+    maus.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(maus, camera);
+    return ray.intersectObjects(kartePick, false)[0] || null;
+  }
+  function hoverLeeren() {
+    if (!hoverId) return;
+    hoverId = null;
+    host.classList.remove("hat-treffer");
+    if (etikettHover) etikettHover.hidden = true;
+  }
   renderer.domElement.addEventListener("pointerdown", (e) => { unten = [e.clientX, e.clientY]; });
   renderer.domElement.addEventListener("pointerup", (e) => {
     if (!unten || modus !== "karte") return;
     if (Math.hypot(e.clientX - unten[0], e.clientY - unten[1]) > 6) return;
-    const r = renderer.domElement.getBoundingClientRect();
-    maus.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    ray.setFromCamera(maus, camera);
-    const hit = ray.intersectObjects(kartePick, false)[0];
+    const hit = trefferBei(e);
     if (hit) onPick?.(hit.object.userData.id);
   });
+  renderer.domElement.addEventListener("pointermove", (e) => {
+    if (modus !== "karte" || controls._ziehe || e.pointerType === "touch") return;
+    const hit = trefferBei(e);
+    const id = hit ? hit.object.userData.id : null;
+    if (id === hoverId) return;
+    if (!id) { hoverLeeren(); return; }
+    hoverId = id;
+    host.classList.add("hat-treffer");
+    const p = marken.get(id)?.userData.p;
+    if (etikettHover && p) {
+      etikettHover.textContent = `${kurzName(p)} · ${titelName(p)}`;
+      etikettHover.style.setProperty("--d", "#" + FARBE[p.dim].toString(16).padStart(6, "0"));
+    }
+    anfordern();
+  });
+  renderer.domElement.addEventListener("pointerleave", hoverLeeren);
 
   /* ----- Etiketten: Name über dem Kopf bzw. über der Marke ----- */
   const v = new THREE.Vector3();
@@ -736,12 +810,25 @@ export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
     el.hidden = !zeigen;
     if (!zeigen) return;
     if (modus === "figur") { S.held.kopfMesh.getWorldPosition(v); v.y += 0.42; }
-    else { const g = marken.get(S.bild.id); g.getWorldPosition(v); v.y += 0.3; }
+    else { const g = marken.get(S.bild.id); g.getWorldPosition(v); v.y += 0.34; }
     v.project(camera);
     const halb = (el.offsetWidth || 120) / 2 + 8;
     const x = Math.min(vp.x + vp.w - halb, Math.max(vp.x + halb, vp.x + (v.x + 1) / 2 * vp.w));
     const y = Math.max((el.offsetHeight || 32) + 8, (1 - v.y) / 2 * vp.h);
     el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
+  }
+  function hoverEtikettSetzen(vp) {
+    if (!etikettHover) return;
+    const versteckt = modus !== "karte" || !hoverId || hoverId === A.bild?.id || (vergleich && hoverId === B.bild?.id);
+    etikettHover.hidden = versteckt;
+    if (versteckt) return;
+    const g = marken.get(hoverId); if (!g) { etikettHover.hidden = true; return; }
+    g.getWorldPosition(v); v.y += 0.32;
+    v.project(camera);
+    const halb = (etikettHover.offsetWidth || 140) / 2 + 8;
+    const x = Math.min(vp.x + vp.w - halb, Math.max(vp.x + halb, vp.x + (v.x + 1) / 2 * vp.w));
+    const y = Math.max((etikettHover.offsetHeight || 32) + 8, (1 - v.y) / 2 * vp.h);
+    etikettHover.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
   }
 
   /* ----- Größe und Schleife ----- */
@@ -750,7 +837,7 @@ export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
     B_ = host.clientWidth; H_ = host.clientHeight;
     if (!B_ || !H_) return;
     renderer.setSize(B_, H_, false);
-    zeichne();
+    anfordern();
   }
   function kameraFuer(b, h) {
     camera.aspect = b / h;
@@ -758,6 +845,11 @@ export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
     camera.updateProjectionMatrix();
   }
   new ResizeObserver(groesse).observe(host);
+  new IntersectionObserver(([e]) => {
+    sichtbar = e.isIntersecting;
+    if (sichtbar) anfordern();
+  }, { threshold: 0.01 }).observe(host);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && sichtbar) anfordern(); });
 
   function bewege(S, dt) {
     if (!S.bild) return;
@@ -793,17 +885,22 @@ export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
     if (!pausiert) t += dt;
     bewege(A, dt);
     if (vergleich) bewege(B, dt);
+    let karteBewegt = false;
     if (modus === "karte") {
       for (const g of marken.values()) {
         const ziel = g.userData.ziel; if (!ziel) continue;
-        g.position.lerp(ziel, reduziert.matches ? 1 : 0.08);
+        if (g.position.distanceToSquared(ziel) > 1e-6) {
+          g.position.lerp(ziel, reduziert.matches ? 1 : 0.08);
+          if (g.position.distanceToSquared(ziel) <= 1e-6) g.position.copy(ziel);
+          else karteBewegt = true;
+        }
         const hoch = Math.max(0.001, g.position.y - 0.1);
         g.userData.lot.scale.y = hoch; g.userData.lot.position.y = -hoch / 2;
         g.userData.schatten.position.y = -hoch + 0.01;
       }
     }
-    controls.update();
-    if (!B_) return;
+    const kamBewegt = controls.update();
+    if (!B_) return false;
     if (modus === "karte") {
       A.raum.visible = B.raum.visible = false;
       kameraFuer(B_, H_);
@@ -811,18 +908,33 @@ export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
       renderer.render(scene, camera);
       etikettSetzen(etikett, A, { x: 0, w: B_, h: H_ });
       etikettSetzen(etikettB, B, { x: 0, w: B_, h: H_ });
+      hoverEtikettSetzen({ x: 0, w: B_, h: H_ });
     } else if (vergleich) {
       renderer.setScissorTest(true);
       const halb = Math.floor(B_ / 2);
-      [[A, 0], [B, halb]].forEach(([S, x0], i) => {
-        A.raum.visible = S === A; B.raum.visible = S === B;
-        stelleKamera(S); kameraFuer(halb, H_);
-        renderer.setViewport(x0, 0, halb, H_); renderer.setScissor(x0, 0, halb, H_);
+      const altPos = camera.position.clone();
+      const altZiel = controls.target.clone();
+      A.raum.visible = true; B.raum.visible = false;
+      kameraFuer(halb, H_);
+      renderer.setViewport(0, 0, halb, H_); renderer.setScissor(0, 0, halb, H_);
+      renderer.render(scene, camera);
+      etikettSetzen(etikett, A, { x: 0, w: halb, h: H_ });
+      if (B.bild) {
+        A.raum.visible = false; B.raum.visible = true;
+        const poseB = kamPose(B);
+        camera.position.copy(poseB.pos);
+        camera.lookAt(poseB.ziel);
+        kameraFuer(B_ - halb, H_);
+        renderer.setViewport(halb, 0, B_ - halb, H_); renderer.setScissor(halb, 0, B_ - halb, H_);
         renderer.render(scene, camera);
-        etikettSetzen(i ? etikettB : etikett, S, { x: x0, w: halb, h: H_ });
-      });
+        etikettSetzen(etikettB, B, { x: halb, w: B_ - halb, h: H_ });
+      } else if (etikettB) {
+        etikettB.hidden = true;
+      }
       renderer.setScissorTest(false);
-      stelleKamera(A);
+      camera.position.copy(altPos);
+      camera.lookAt(altZiel);
+      if (etikettHover) etikettHover.hidden = true;
     } else {
       A.raum.visible = true; B.raum.visible = false;
       kameraFuer(B_, H_);
@@ -830,21 +942,31 @@ export function baueBuehne(host, { onPick, etikett, etikettB, onWinkel } = {}) {
       renderer.render(scene, camera);
       etikettSetzen(etikett, A, { x: 0, w: B_, h: H_ });
       if (etikettB) etikettB.hidden = true;
+      if (etikettHover) etikettHover.hidden = true;
     }
+    const uebergang = (A.bild && A.tH < 1) || (vergleich && B.bild && B.tH < 1);
+    const animiert = !pausiert && modus === "figur";
+    return sichtbar && !document.hidden && (animiert || uebergang || karteBewegt || kamBewegt || controls._ziehe);
   }
-  function schleife() { bild(); requestAnimationFrame(schleife); }
-  function zeichne() { if (!laeuft) { laeuft = true; uhr.getDelta(); schleife(); } }
+  function schleife() {
+    if (bild()) requestAnimationFrame(schleife);
+    else laeuft = false;
+  }
+  function anfordern() {
+    if (!sichtbar || document.hidden) return;
+    if (!laeuft) { laeuft = true; uhr.getDelta(); requestAnimationFrame(schleife); }
+  }
 
   stelleKamera();
   groesse();
 
   return {
     baueKarte, zeige, setzeModus,
-    ordne(achsen) { ordneKarte(achsen, reduziert.matches); },
-    pause(p) { pausiert = p; },
+    ordne(achsen) { ordneKarte(achsen, reduziert.matches); anfordern(); },
+    pause(p) { pausiert = p; anfordern(); },
     get pausiert() { return pausiert; },
-    winkel(w) { winkel = w; stelleKamera(); },
-    zoom(f) { zoom = Math.min(1.8, Math.max(0.7, zoom * f)); stelleKamera(); },
-    zuruecksetzen() { winkel = 0.35; zoom = 1; stelleKamera(); }
+    winkel(w) { winkel = w; stelleKamera(); anfordern(); },
+    zoom(f) { zoom = Math.min(1.8, Math.max(0.7, zoom * f)); stelleKamera(); anfordern(); },
+    zuruecksetzen() { winkel = 0.35; zoom = 1; hoehe = modus === "karte" ? 0.14 : 0; stelleKamera(); anfordern(); }
   };
 }

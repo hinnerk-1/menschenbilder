@@ -29,13 +29,13 @@
       <path class="arme1" d="M200 160 H70 M200 160 H330"/><path class="arme2" d="M200 160 L90 95 M200 160 L310 95"/>
     </g>
   </svg>
-  <span class="frage f1">?</span><span class="frage f2">?</span><span class="frage f3">?</span>
+  <span class="frage f1">?</span>
 </div>
 <main>
   <header class="kopf wrap">
     <div>
       <p class="kicker">Werte und Normen · Jahrgang 12 · Anthropologie</p>
-      <h1><button type="button" class="titel-knopf" id="def-auf" aria-haspopup="dialog"><span>Menschen<em>bilder</em></span><span class="fragezeichen" aria-label="Was ist ein Menschenbild?">?</span></button></h1>
+      <h1><button type="button" class="titel-knopf" id="def-auf" aria-haspopup="dialog"><span>Menschen<em>bilder</em></span><span class="fragezeichen" aria-hidden="true">?</span><span class="sr"> – Was ist ein Menschenbild?</span></button></h1>
     </div>
     <p class="lead">Was ist der Mensch? Wähle eine Antwort – und vergleiche sie mit einer anderen.</p>
   </header>
@@ -53,6 +53,7 @@
     <div class="modell" id="modell">
       <p class="etikett" id="etikett" hidden></p>
       <p class="etikett etikett-b" id="etikett-b" hidden></p>
+      <p class="etikett etikett-hover" id="etikett-hover" hidden></p>
       <p class="kein3d" id="kein3d" hidden>Die räumliche Figur braucht WebGL. Alle Inhalte stehen unten.</p>
     </div>
 
@@ -69,8 +70,8 @@
           <label class="achswahl"><span>↗</span><select id="achse-z" aria-label="Achse nach hinten"></select></label>
         </div>
         <button type="button" class="rund" id="pause" aria-pressed="false" aria-label="Bewegung anhalten"><svg viewBox="0 0 16 16" aria-hidden="true"><rect class="i-pause" x="3" y="2" width="3.5" height="12" rx="1"/><rect class="i-pause" x="9.5" y="2" width="3.5" height="12" rx="1"/><path class="i-play" d="M4 2.5v11l9-5.5z"/></svg></button>
-        <button type="button" class="rund nur-gross" id="weg" aria-label="Verkleinern"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="2" rx="1"/></svg></button>
-        <button type="button" class="rund nur-gross" id="hin" aria-label="Vergrößern"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="2" rx="1"/><rect x="7" y="3" width="2" height="10" rx="1"/></svg></button>
+        <button type="button" class="rund" id="weg" aria-label="Verkleinern"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="2" rx="1"/></svg></button>
+        <button type="button" class="rund" id="hin" aria-label="Vergrößern"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="2" rx="1"/><rect x="7" y="3" width="2" height="10" rx="1"/></svg></button>
       </div>
     </div>
     <p class="vergleich-hinweis" id="vergleich-hinweis" hidden>Wähle jetzt das zweite Menschenbild <b>B</b> – auch aus einer anderen Dimension.</p>

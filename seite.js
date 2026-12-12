@@ -102,11 +102,24 @@ function zeigeSteckbrief() {
   const zwei = spalten.length > 1;
   $("g-titel").textContent = zwei ? `${kurz(A)} und ${kurz(B)} im Vergleich` : A.titel;
   const zeile = (titel, f) => `<div class="sb-zeile"><p class="sb-name">${titel}</p>${spalten.map((b, i) => `<div class="sb-zelle" style="--d:${dimVon[b.dim].farbe}">${zwei ? `<span class="rolle-marke rolle-${i ? "B" : "A"} nur-handy">${i ? "B" : "A"}</span>` : ""}${f(b)}</div>`).join("")}</div>`;
-  const kopf = zwei ? `<div class="sb-kopf" aria-hidden="true"><span></span>${spalten.map((b, i) => `<div style="--d:${dimVon[b.dim].farbe}"><span class="rolle-marke rolle-${i ? "B" : "A"}">${i ? "B" : "A"}</span><b>${kurz(b)}</b></div>`).join("")}</div>` : "";
+  const kopf = zwei ? `<div class="sb-kopf"><span></span>${spalten.map((b, i) => `<div style="--d:${dimVon[b.dim].farbe}"><span class="rolle-marke rolle-${i ? "B" : "A"}">${i ? "B" : "A"}</span><b>${kurz(b)}</b></div>`).join("")}</div>` : "";
+  const hatZitat = spalten.some((b) => !b.zitat[2]);
+  const hatWerk = spalten.some((b) => !!b.zitat[2]);
+  const zitatTitel = hatZitat && hatWerk ? "Original / Werk" : (hatWerk ? "Schlüsselbegriff / Werk" : "Im Original");
+  const zitatZelle = (b) => {
+    const art = b.zitat[2];
+    const hatAutor = b.person.split(/,\s*/).some((teil) => b.zitat[1].includes(teil));
+    const quelle = hatAutor ? b.zitat[1] : `${b.person}, ${b.zitat[1]}`;
+    const marke = hatZitat && hatWerk ? `<p class="kicker">${art === "werk" ? "Werk" : art === "begriff" ? "Schlüsselbegriff" : "Zitat"}</p>` : "";
+    const inhalt = art === "werk" ? `<p class="sb-formel"><em>${b.zitat[0]}</em></p>`
+      : art === "begriff" ? `<p class="sb-formel">${b.zitat[0]}</p>`
+      : `<blockquote>${b.zitat[0].startsWith("„") ? b.zitat[0] : `„${b.zitat[0]}“`}</blockquote>`;
+    return `${marke}${inhalt}<p class="quelle">${quelle}</p>`;
+  };
   $("steckbrief").className = "steckbrief" + (zwei ? " zwei" : "");
   $("steckbrief").innerHTML = kopf +
     zeile("Schlüsselbegriffe", (b) => `<dl>${b.begriffe.map(([w, e]) => `<dt>${w}</dt><dd>${e}</dd>`).join("")}</dl>`) +
-    zeile("Im Original", (b) => `<blockquote>${b.zitat[0].startsWith("„") ? b.zitat[0] : `„${b.zitat[0]}“`}</blockquote><p class="quelle">${b.person}, ${b.zitat[1]}</p>`) +
+    zeile(zitatTitel, zitatZelle) +
     zeile("Was folgt daraus?", (b) => `<p>${b.folgt}</p>`) +
     zeile("Kritik", (b) => `<p>${b.kritik}</p>`);
 }
@@ -214,7 +227,8 @@ baueDefinition();
 try {
   const { baueBuehne } = await import("./buehne.js");
   buehne = baueBuehne($("modell"), {
-    etikett: $("etikett"), etikettB: $("etikett-b"), onPick: (id) => waehle(id),
+    etikett: $("etikett"), etikettB: $("etikett-b"), etikettHover: $("etikett-hover"),
+    kurz, titelKurz: name, onPick: (id) => waehle(id),
     onWinkel: (w) => { let g = Math.round(w * 180 / Math.PI); g = ((g + 540) % 360) - 180; $("winkel").value = g; }
   });
 } catch (e) { buehne = null; }
@@ -228,5 +242,23 @@ if (buehne) {
 allesZeigen();
 addEventListener("hashchange", () => { const alt = location.hash; ausAdresse(); if (location.hash === alt) allesZeigen(); });
 
-// Safari: kein Doppeltipp-Zoom
-{ let t0 = 0; document.addEventListener("touchend", (e) => { if (e.touches.length) return; const n = performance.now(), el = e.target; if (n - t0 < 380 && !el.closest("input,textarea,select,canvas")) { e.preventDefault(); el.click && el.click(); } t0 = n; }, { passive: false }); }
+// Safari: kein Doppeltipp-Zoom (nur bei echtem Tippen < 10 px Bewegung)
+{
+  let t0 = 0, x0 = 0, y0 = 0;
+  document.addEventListener("touchstart", (e) => {
+    if (e.touches.length !== 1) return;
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener("touchend", (e) => {
+    if (e.touches.length || !e.changedTouches.length) return;
+    const ct = e.changedTouches[0];
+    if (Math.hypot(ct.clientX - x0, ct.clientY - y0) >= 10) { t0 = 0; return; }
+    const n = performance.now();
+    const el = e.target instanceof Element ? e.target : e.target?.parentElement;
+    if (el && n - t0 < 380 && !el.closest("input,textarea,select,canvas")) {
+      e.preventDefault();
+      (el.closest("button,a,summary,label,[role=button]") || el).click?.();
+    }
+    t0 = n;
+  }, { passive: false });
+}

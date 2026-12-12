@@ -10,16 +10,22 @@ const person = (x, y, s = 1, f = "#2f5d9a", haut = HAUT, extra = "") => `<g tran
   <rect x="-24" y="-6" width="48" height="56" rx="18" fill="${f}"/>
   <circle cx="0" cy="-26" r="20" fill="${haut}"/>${extra}</g>`;
 const txt = (x, y, t, s = 16, f = T, w = 600) => `<text x="${x}" y="${y}" font-family="Instrument Sans, sans-serif" font-size="${s}" font-weight="${w}" fill="${f}" text-anchor="middle">${t}</text>`;
-const himmel = (a = "#f3ead9", b = "#e6d6bc") => `<defs><linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="640" height="360" fill="url(#h)"/>`;
+let gradId = "h";
+const himmel = (a = "#f3ead9", b = "#e6d6bc") => `<defs><linearGradient id="h-${gradId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="640" height="360" fill="url(#h-${gradId})"/>`;
 const boden = (y = 270, f = "#cdbb9c") => `<rect y="${y}" width="640" height="${360 - y}" fill="${f}"/>`;
 
 export const SZENEN = {
-  darwin: () => himmel() + boden() +
-    `<g transform="translate(200 160)"><ellipse cx="0" cy="40" rx="46" ry="52" fill="#6b5240"/><circle cx="0" cy="-28" r="32" fill="#6b5240"/><ellipse cx="0" cy="-20" rx="20" ry="16" fill="#c9a07c"/><circle cx="-8" cy="-34" r="4" fill="${T}"/><circle cx="8" cy="-34" r="4" fill="${T}"/><rect x="-70" y="30" width="30" height="12" rx="6" fill="#6b5240" transform="rotate(-30)"/></g>` +
-    `<g transform="translate(250 105) rotate(-30)"><path d="M0 0 q20 -30 40 -10 q-15 25 -40 10z" fill="#f0c93a"/></g>` +
-    person(430, 150, 1.1, "#6f8136", HAUT, `<path d="M-14 -18 l-4 4 M14 -18 l4 4" stroke="${T}" stroke-width="2"/>`) +
-    `<g transform="translate(470 120) rotate(20)"><path d="M0 0 q20 -30 40 -10 q-15 25 -40 10z" fill="#f0c93a"/></g>` +
-    `<g stroke="${T}" stroke-width="3" stroke-dasharray="6 6" fill="none"><path d="M200 60 Q320 10 430 60"/></g>` + txt(320, 40, "gemeinsame Vorfahren", 15) + schild("GÄNSEHAUT · VORFAHREN"),
+  darwin: () => himmel("#dfe9f2", "#c8d9e8") + boden(286, "#d4c8b4") +
+    `<g stroke="#5b7e9c" stroke-width="3" stroke-linecap="round" fill="none" opacity=".75"><path d="M278 136 h58 q14 0 14 -12 q0 -10 -10 -10"/><path d="M268 158 h76 q16 0 16 12 q0 10 -10 10"/><path d="M286 180 h44"/></g>` +
+    txt(320, 112, "Kälte · Schreck", 14, "#3b5870") +
+    `<g transform="translate(160 164)"><circle r="84" fill="#eef4f9" stroke="${T}" stroke-width="2.5"/><path d="M-74 34 Q0 -6 74 34 L62 60 Q0 88 -62 60 Z" fill="#6b5240"/>` +
+    [-54, -42, -30, -18, -6, 6, 18, 30, 42, 54].map((x) => { const y = 12 + (x * x) / 145; return `<line x1="${x}" y1="${y}" x2="${x * 1.18}" y2="${y - 44}" stroke="#4e3929" stroke-width="4" stroke-linecap="round"/>`; }).join("") +
+    `<path d="M-64 -26 Q0 -58 64 -26" stroke="#8fb3d1" stroke-width="3" stroke-dasharray="5 5" fill="none"/></g>` +
+    txt(160, 272, "Fell: Härchen halten warm", 15) +
+    `<g transform="translate(480 164)"><circle r="84" fill="#eef4f9" stroke="${T}" stroke-width="2.5"/><path d="M-74 34 Q0 -6 74 34 L62 60 Q0 88 -62 60 Z" fill="${HAUT}"/>` +
+    [-48, -32, -16, 0, 16, 32, 48].map((x) => { const y = 12 + (x * x) / 145; return `<circle cx="${x}" cy="${y - 1}" r="5" fill="#d39c73"/><line x1="${x}" y1="${y - 4}" x2="${x * 1.12}" y2="${y - 30}" stroke="${T}" stroke-width="2.2" stroke-linecap="round"/>`; }).join("") + `</g>` +
+    txt(480, 272, "Arm: Gänsehaut", 15) +
+    `<path d="M210 74 Q320 24 430 74" stroke="${T}" stroke-width="2.5" stroke-dasharray="6 6" fill="none"/>` + txt(320, 40, "gleicher Reflex", 15) + schild("GÄNSEHAUT"),
   gehlen: () => himmel("#dfe7ef", "#c8d4e0") + boden(270, "#f4f6f8") +
     `<g fill="#fff">${[...Array(30)].map((_, i) => `<circle cx="${(i * 97) % 640}" cy="${(i * 53) % 250 + 10}" r="3"/>`).join("")}</g>` +
     `<g transform="translate(160 160)"><ellipse cx="0" cy="50" rx="70" ry="50" fill="#f4efe2"/><circle cx="60" cy="10" r="30" fill="#f4efe2"/><circle cx="72" cy="4" r="4" fill="${T}"/><circle cx="88" cy="14" r="5" fill="${T}"/></g>` + txt(160, 255, "Fell", 16) +
@@ -155,6 +161,7 @@ export const SZENEN = {
 
 export function szene(id) {
   const f = SZENEN[id];
+  gradId = id;
   return `<svg viewBox="0 0 640 360" role="img" xmlns="http://www.w3.org/2000/svg">${f ? f() : ""}</svg>`;
 }
 
