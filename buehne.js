@@ -582,13 +582,14 @@ export function baueBuehne(host, { onPick, etikett, etikettB, etikettHover, kurz
   function beschrifte(sp, text) {
     const c = sp.userData.c, x = c.getContext("2d");
     x.clearRect(0, 0, 512, 96);
-    x.font = "600 40px 'Instrument Sans', system-ui, sans-serif";
+    let px = 40; x.font = `600 ${px}px 'Instrument Sans', system-ui, sans-serif`;
+    while (x.measureText(text).width > 452 && px > 24) { px -= 2; x.font = `600 ${px}px 'Instrument Sans', system-ui, sans-serif`; }   // Text passt immer ins Schild
     const w = Math.min(500, x.measureText(text).width + 40);
     x.fillStyle = "rgba(251,248,242,.94)"; x.strokeStyle = "#8a7d68"; x.lineWidth = 3;
     x.beginPath(); x.roundRect((512 - w) / 2, 12, w, 72, 36); x.fill(); x.stroke();
     x.fillStyle = "#23262e"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(text, 256, 50);
     sp.userData.tex.needsUpdate = true;
-    sp.scale.set(1.9, 0.36, 1);
+    sp.scale.set(1.55, 0.29, 1);
   }
   // Symbolmarke: farbige Scheibe der Dimension mit Symbol + lesbarem Kurznamen-Etikett
   function zeichneMarke(sp, p, rolle) {
@@ -644,7 +645,7 @@ export function baueBuehne(host, { onPick, etikett, etikettB, etikettHover, kurz
   }
   function ordneKarte(achsen, sofort) {
     const w = 1.6 / 2;
-    const enden = [[[-1.95, 1.7, 0], [1.95, 1.7, 0]], [[0, -0.05, 0.4], [0, 3.55, 0]], [[0, 1.7, 1.95], [0, 1.7, -1.95]]];
+    const enden = [[[-2.05, 1.7, 0], [2.05, 1.7, 0]], [[0, -0.3, 0], [0, 3.62, 0]], [[0.55, 1.7, 2.1], [-0.55, 1.7, -2.1]]];
     achsen.forEach((a, i) => {
       const inf = achsInfo[a]; if (!inf) return;
       beschrifte(schilder[i * 2], inf[0]); schilder[i * 2].position.set(...enden[i][0]);
